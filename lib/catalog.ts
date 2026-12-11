@@ -1,0 +1,79 @@
+import type { Category, Game } from './types';
+
+export const categories: { id: Category; label: string }[] = [
+  { id: 'flagship', label: 'Flagship' },
+  { id: 'racing', label: 'Racing' },
+  { id: 'action', label: 'Action' },
+  { id: 'sandbox', label: 'Sandbox' },
+  { id: 'minecraft', label: 'Minecraft-style' },
+  { id: 'io', label: '.io' },
+  { id: 'horror', label: 'Horror' },
+  { id: 'sports', label: 'Sports' },
+  { id: 'puzzle', label: 'Puzzle' },
+  { id: 'retro', label: 'Retro' },
+  { id: 'strategy', label: 'Strategy' },
+];
+
+export const games: Game[] = [
+  {
+    id: '2048',
+    title: '2048',
+    category: 'puzzle',
+    tier: 'core',
+    added: '2026-12-11',
+    summary: 'Slide numbered tiles and merge them until you reach 2048.',
+    tags: ['numbers', 'tiles', 'merge', 'casual'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/gabrielecirulli/2048',
+      license: 'MIT',
+      authors: ['Gabriele Cirulli'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/2048/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows or WASD slide · swipe on touch',
+    score: { unit: 'pts', higherIsBetter: true, max: 4_000_000, minRunMs: 20_000 },
+    ram: 'light',
+    popular: 2,
+    thumb: '/thumbs/2048.webp',
+    tint: 'sun',
+  },
+  {
+    id: 'hextris',
+    title: 'Hextris',
+    category: 'puzzle',
+    tier: 'core',
+    added: '2026-12-11',
+    summary: 'Rotate a hexagon to stack falling blocks into matching colours.',
+    tags: ['hexagon', 'colours', 'tetris', 'fast'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/Hextris/hextris',
+      license: 'GPL-3.0',
+      authors: ['Logan Engstrom', 'Garrett Finucane', 'Noah Moroze', 'Michael Yang'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/hextris/index.html',
+    controls: 'direct-touch',
+    keys: 'Left/Right rotate · Space pause · tap sides on touch',
+    score: { unit: 'pts', higherIsBetter: true, max: 5_000_000, minRunMs: 15_000 },
+    ram: 'light',
+    popular: 1,
+    thumb: '/thumbs/hextris.webp',
+    tint: 'coral',
+  },
+];
+
+const byId = new Map(games.map((g) => [g.id, g]));
+export const getGame = (id: string) => byId.get(id);
+export const categoryLabel = (c: Category) => categories.find((x) => x.id === c)?.label ?? c;
+
+export const popular = () =>
+  games.filter((g) => g.popular != null).sort((a, b) => a.popular! - b.popular!);
+
+export const recentlyAdded = () =>
+  [...games].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 12);
+
+export const sameCategory = (g: Game, n = 4) =>
+  games.filter((x) => x.category === g.category && x.id !== g.id).slice(0, n);
