@@ -12,15 +12,22 @@ function walk(dir) {
   });
 }
 
+// Files outside the game folder that the SW must cache for that game too (absolute site paths).
+const EXTRA = {
+  classicube: ['/static/default.zip'],
+};
+
 for (const id of readdirSync(root)) {
   const dir = join(root, id);
   if (!statSync(dir).isDirectory()) continue;
-  const files = walk(dir)
-    .map((p) => relative(dir, p).split('\\').join('/'))
-    .filter((p) => !skip.test(p))
-    .sort();
-  const bytes = files.reduce((n, f) => n + statSync(join(dir, f)).size, 0);
-  const out = { files: files.map((f) => `/games/${id}/${f}`), bytes };
+  const files = [
+    ...walk(dir)
+      .map((p) => relative(dir, p).split('\\').join('/'))
+      .filter((p) => !skip.test(p)),
+    ...(EXTRA[id] ?? []),
+  ].sort();
+  const bytes = files.reduce((n, f) => n + statSync(f.startsWith('/') ? 'public' + f : join(dir, f)).size, 0);
+  const out = { files: files.map((f) => (f.startsWith('/') ? f : `/games/${id}/${f}`)), bytes };
   writeFileSync(join(dir, 'files.json'), JSON.stringify(out) + '\n');
   console.log(`${id}: ${files.length} files, ${(bytes / 1024).toFixed(0)} KB`);
 }
