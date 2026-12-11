@@ -63,6 +63,29 @@ export const games: Game[] = [
     thumb: '/thumbs/hextris.webp',
     tint: 'coral',
   },
+  {
+    id: 'eaglercraft',
+    title: 'Eaglercraft',
+    category: 'flagship',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Minecraft 1.8.8 in the browser — mine, build and survive in singleplayer worlds.',
+    tags: ['minecraft', 'sandbox', 'worlds', 'classic', 'offline'],
+    source: {
+      kind: 'best-effort',
+      url: 'https://eaglercraft.com/downloads',
+      license: 'best-effort',
+      authors: ['lax1dude'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/eaglercraft/index.html',
+    controls: 'direct-touch',
+    keys: 'WASD move · Space jump · E inventory · Esc menu · touch controls built in',
+    ram: 'heavy',
+    popular: 3,
+    thumb: '/thumbs/eaglercraft.webp',
+    tint: 'sun',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
