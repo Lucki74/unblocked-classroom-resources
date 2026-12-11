@@ -86,6 +86,29 @@ export const games: Game[] = [
     thumb: '/thumbs/eaglercraft.webp',
     tint: 'sun',
   },
+  {
+    id: 'classicube',
+    title: 'ClassiCube',
+    category: 'minecraft',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Minecraft Classic in the browser — free-form building and singleplayer worlds.',
+    tags: ['minecraft', 'sandbox', 'building', 'classic', 'open-source'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/ClassiCube/ClassiCube',
+      license: 'BSD-3-Clause',
+      authors: ['UnknownShadow200', 'ClassiCube contributors'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/classicube/index.html',
+    controls: 'direct-touch',
+    keys: 'WASD move · Space jump · E inventory · Esc menu · touch controls built in',
+    ram: 'heavy',
+    popular: 4,
+    thumb: '/thumbs/classicube.webp',
+    tint: 'teal',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));

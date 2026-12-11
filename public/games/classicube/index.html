@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ClassiCube</title>
+<script src="/bridge/core.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  #wrap { position: absolute; inset: 0; }
+  #canvas { width: 100%; height: 100%; outline: none; }
+  #logmsg { position: absolute; left: 8px; bottom: 8px; color: #bbb; font: 12px/1.4 monospace; z-index: 2; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas class="emscripten" id="canvas" style="background-color: black;" oncontextmenu="event.preventDefault()" tabindex="-1" width="1000" height="562"></canvas>
+</div>
+<div id="logmsg"></div>
+<script>
+  /* Host page: the game part of classicube.net/server/play/, with the site chrome removed. */
+  function logText(text) {
+    document.getElementById('logmsg').textContent = text;
+  }
+
+  function preloadIndexedDB() { _interop_LoadIndexedDB(); }
+
+  function getCssInt(styles, prop) { return parseInt(styles.getPropertyValue(prop), 10); }
+  function calcViewportWidth(elem) {
+    var parent = elem.parentNode;
+    var styles = window.getComputedStyle(parent, null);
+    return parent.offsetWidth - getCssInt(styles, 'padding-left') - getCssInt(styles, 'padding-right');
+  }
+
+  function resizeGameCanvas() {
+    var cc_canv = document.getElementById('canvas');
+    var dpi = window.devicePixelRatio;
+    var aspect_ratio = 16 / 9;
+
+    var viewport_w = calcViewportWidth(cc_canv);
+    var viewport_h = viewport_w / aspect_ratio;
+
+    var canv_w = Math.round(viewport_w);
+    var canv_h = Math.round(viewport_h);
+
+    if (canv_h % 2) { canv_h = canv_h - 1; }
+    if (canv_w % 2) { canv_w = canv_w - 1; }
+
+    cc_canv.width = canv_w * dpi;
+    cc_canv.height = canv_h * dpi;
+  }
+
+  function logFatal(event) {
+    Module.setStatus('ClassiCube has crashed (' + event + ')');
+    Module.setStatus = function (text) {
+      if (event) Module.printErr('[post-exception status] ' + text);
+    };
+  }
+
+  var Module = {
+    preRun: [preloadIndexedDB, resizeGameCanvas],
+    postRun: [],
+    arguments: ['Singleplayer'],
+    print: function (text) {
+      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+      console.log(text);
+    },
+    printErr: function (text) {
+      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+      console.error(text);
+    },
+    canvas: (function () { return document.getElementById('canvas'); })(),
+    setStatus: logText,
+    totalDependencies: 0,
+    monitorRunDependencies: function (left) {
+      this.totalDependencies = Math.max(this.totalDependencies, left);
+      Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')' : '');
+    },
+    onAbort: function (why) { logFatal('abort: ' + why); }
+  };
+
+  window.onerror = function (msg, source, lineno, colno, error) {
+    logFatal(msg + ' at ' + lineno + ':' + colno);
+  };
+</script>
+<!-- adapter loads before the client: it wraps XHR to kill the skin phone-home at boot -->
+<script src="adapter.js"></script>
+<script src="ClassiCube.js"></script>
+</body>
+</html>
