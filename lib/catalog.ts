@@ -156,6 +156,29 @@ export const games: Game[] = [
     thumb: '/thumbs/ragdoll-archers.webp',
     tint: 'coral',
   },
+  {
+    id: 'escape-road',
+    title: 'Escape Road',
+    category: 'racing',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Bank-robber getaway chase through the city — outrun the police and drift the corners.',
+    tags: ['racing', 'chase', 'police', 'driving', '3d'],
+    source: {
+      kind: 'best-effort',
+      url: 'https://files.crazygames.com/escape-road-asm/69/',
+      license: 'best-effort',
+      authors: ['Azgames'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/escape-road/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows or WASD drive · touch steering built in',
+    ram: 'heavy',
+    popular: 7,
+    thumb: '/thumbs/escape-road.webp',
+    tint: 'ink',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));

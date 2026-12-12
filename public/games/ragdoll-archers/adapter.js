@@ -13,7 +13,12 @@
   var stub;
   stub = new Proxy(function () { return stub; }, {
     get: function (t, k) {
-      if (k === 'then') return function (res) { if (typeof res === 'function') res(stub); };
+      if (k === 'then') return function (res) {
+        // Thenable protocol: wrapped stub (plain object, never re-adopted) + real promise so
+        // `.then(x).catch(y)` chains keep working.
+        if (typeof res === 'function') res({ v: stub });
+        return Promise.resolve();
+      };
       if (k === Symbol.toPrimitive) return function () { return ''; };
       if (k === Symbol.iterator) return undefined;
       return stub;

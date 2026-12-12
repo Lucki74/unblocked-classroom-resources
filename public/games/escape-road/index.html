@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Escape Road</title>
+<script src="/bridge/core.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  #unity-container { position: absolute; inset: 0; }
+  #unity-canvas { width: 100%; height: 100%; }
+  #loading-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10141c; color: #cfd8e3; font: 14px/1.5 system-ui, sans-serif; }
+  #unity-progress-bar-empty { width: 220px; height: 6px; background: #2a3140; border-radius: 3px; margin-top: 14px; }
+  #unity-progress-bar-full { width: 0%; height: 100%; background: #6ea8fe; border-radius: 3px; }
+  .spinner { width: 42px; height: 42px; border: 4px solid #2a3140; border-top-color: #6ea8fe; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="unity-container" class="unity-desktop">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading-cover">
+    <div class="spinner"></div>
+    <div id="loading-text" style="margin-top:14px">Loading…</div>
+    <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+  </div>
+</div>
+<script>
+  /* Host page assembled from the CrazyGames gameframe config for
+     files.crazygames.com/escape-road-asm/69/ (fetched 2026-12-12), with local paths. */
+  var buildUrl = 'Build';
+  var loaderUrl = buildUrl + '/escape-road-crazy-games-v25072401.loader.js';
+  var config = {
+    dataUrl: buildUrl + '/escape-road-crazy-games-v25072401.data.gz',
+    frameworkUrl: buildUrl + '/escape-road-crazy-games-v25072401.framework.js.gz',
+    codeUrl: buildUrl + '/escape-road-crazy-games-v25072401.wasm.gz',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Azgames',
+    productName: 'Escape Road',
+    productVersion: '25072401',
+  };
+
+  var container = document.querySelector('#unity-container');
+  var canvas = document.querySelector('#unity-canvas');
+  var loadingCover = document.querySelector('#loading-cover');
+  var progressBarEmpty = document.querySelector('#unity-progress-bar-empty');
+  var progressBarFull = document.querySelector('#unity-progress-bar-full');
+
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) container.className = 'unity-mobile';
+
+  var unityLoader = document.createElement('script');
+  unityLoader.src = loaderUrl;
+  unityLoader.onload = function () {
+    createUnityInstance(canvas, config, function (progress) {
+      progressBarEmpty.style.display = '';
+      progressBarFull.style.width = (100 * progress).toFixed(1) + '%';
+    }).then(function (unityInstance) {
+      window.unityInstance = unityInstance;
+      loadingCover.style.display = 'none';
+    }).catch(function (message) {
+      document.getElementById('loading-text').textContent = String(message);
+    });
+  };
+  document.body.appendChild(unityLoader);
+
+  document.addEventListener('pointerdown', function () {
+    container.focus();
+    window.focus();
+    canvas.focus();
+  });
+</script>
+<script src="adapter.js"></script>
+</body>
+</html>
