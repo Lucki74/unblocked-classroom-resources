@@ -179,6 +179,29 @@ export const games: Game[] = [
     thumb: '/thumbs/escape-road.webp',
     tint: 'ink',
   },
+  {
+    id: 'snow-rider-3d',
+    title: 'Snow Rider 3D',
+    category: 'racing',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Downhill sleigh run — steer through the trees, hit ramps for tricks and chase the best time.',
+    tags: ['racing', 'snow', 'sleigh', 'downhill', '3d'],
+    source: {
+      kind: 'best-effort',
+      url: 'https://files.crazygames.com/snow-rider-3d/24/',
+      license: 'best-effort',
+      authors: ['gamebiz'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/snow-rider-3d/index.html',
+    controls: 'direct-touch',
+    keys: 'A/D or arrows steer · touch steering built in',
+    ram: 'heavy',
+    popular: 8,
+    thumb: '/thumbs/snow-rider-3d.webp',
+    tint: 'sky',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));

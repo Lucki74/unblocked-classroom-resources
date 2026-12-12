@@ -19,10 +19,7 @@ const nextConfig: NextConfig = {
         // them with Content-Encoding so the browser decodes transparently. Without this the
         // loader tries to parse gzip bytes ("Unable to parse framework.js.gz").
         source: "/games/escape-road/Build/escape-road-crazy-games-v25072401.data.gz",
-        headers: [
-          { key: "X-Config-Test", value: "yes" },
-          { key: "Content-Encoding", value: "gzip" },
-        ],
+        headers: [{ key: "Content-Encoding", value: "gzip" }],
       },
       {
         source: "/games/escape-road/Build/escape-road-crazy-games-v25072401.framework.js.gz",
@@ -35,7 +32,24 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/wasm" },
         ],
       },
-      // Ragdoll Archers' newer loader decompresses .br itself (verified: it boots from raw
+      {
+        // Snow Rider 3D's loader (v5.0.6) also relies on browser-side decoding — its own error
+        // strings demand Content-Encoding: br. Same pattern as Escape Road's .gz.
+        source: "/games/snow-rider-3d/Build/snow-rider-3d_cg_v5_0_6_6.data.br",
+        headers: [{ key: "Content-Encoding", value: "br" }],
+      },
+      {
+        source: "/games/snow-rider-3d/Build/snow-rider-3d_cg_v5_0_6_6.framework.js.br",
+        headers: [{ key: "Content-Encoding", value: "br" }],
+      },
+      {
+        source: "/games/snow-rider-3d/Build/snow-rider-3d_cg_v5_0_6_6.wasm.br",
+        headers: [
+          { key: "Content-Encoding", value: "br" },
+          { key: "Content-Type", value: "application/wasm" },
+        ],
+      },
+      // Ragdoll Archers' loader (build 42) decompresses .br itself (verified: it boots from raw
       // bytes), so its Build files deliberately get NO Content-Encoding header.
     ];
   },
