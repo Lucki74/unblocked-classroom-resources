@@ -109,6 +109,30 @@ export const games: Game[] = [
     thumb: '/thumbs/classicube.webp',
     tint: 'teal',
   },
+  {
+    id: 'hexgl',
+    title: 'HexGL',
+    category: 'racing',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Futuristic anti-gravity racer through a neon city — beat your finish time.',
+    tags: ['racing', 'webgl', 'time-trial', 'fast'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/BKcore/HexGL',
+      license: 'MIT',
+      authors: ['Thibaut Despoulain (BKcore)'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/hexgl/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows steer and throttle · A/D boost · touch steering built in',
+    score: { unit: 's', higherIsBetter: false, max: 3_600, minRunMs: 30_000 },
+    ram: 'heavy',
+    popular: 5,
+    thumb: '/thumbs/hexgl.webp',
+    tint: 'sky',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
