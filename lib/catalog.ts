@@ -133,6 +133,29 @@ export const games: Game[] = [
     thumb: '/thumbs/hexgl.webp',
     tint: 'sky',
   },
+  {
+    id: 'ragdoll-archers',
+    title: 'Ragdoll Archers',
+    category: 'flagship',
+    tier: 'flagship',
+    added: '2026-12-12',
+    summary: 'Stickman archery with ragdoll physics — aim, draw and loose arrows at waves of enemies.',
+    tags: ['archery', 'ragdoll', 'physics', 'stickman', 'action'],
+    source: {
+      kind: 'best-effort',
+      url: 'https://ragdoll-archers.game-files.crazygames.com/ragdoll-archers/42/index.html',
+      license: 'best-effort',
+      authors: ['Ericetto'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/ragdoll-archers/index.html',
+    controls: 'direct-touch',
+    keys: 'Mouse drag to aim · release to shoot · touch works the same',
+    ram: 'heavy',
+    popular: 6,
+    thumb: '/thumbs/ragdoll-archers.webp',
+    tint: 'coral',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
