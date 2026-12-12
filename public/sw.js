@@ -1,5 +1,7 @@
 // Hand-written service worker. Bump VERSION to drop every cache, game copies included.
-const VERSION = 'v2';
+// v3: navigations went stale-while-revalidate (instant paint, background refresh — school
+// Wi-Fi is slow and flaky), and the version bump clears caches filled during the v2 era.
+const VERSION = 'v3';
 const SHELL = `shell-${VERSION}`;
 const GAME = (id) => `game-${id}`;
 const PRECACHE = ['/', '/offline', '/about', '/settings', '/bridge/core.js', '/manifest.webmanifest', '/favicon.ico', '/icons/cloak-favicon.svg'];
@@ -31,14 +33,20 @@ async function cacheFirst(req, name) {
   return res;
 }
 
-async function networkFirst(req) {
-  try {
-    const res = await fetch(req);
-    if (res.ok && res.type === 'basic') (await caches.open(SHELL)).put(req, res.clone());
-    return res;
-  } catch {
-    return (await caches.match(req, { ignoreSearch: true })) || (await caches.match('/offline'));
-  }
+// Stale-while-revalidate: serve the cached page right away, refresh the cache in the
+// background; fall back to /offline only when nothing is cached and the network is down.
+async function swr(e, req) {
+  const cache = await caches.open(SHELL);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  const net = fetch(req)
+    .then(async (res) => {
+      if (res.ok && res.type === 'basic') await cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  if (!hit) return (await net) || (await cache.match('/offline')) || Response.error();
+  e.waitUntil(net);
+  return hit;
 }
 
 self.addEventListener('fetch', (e) => {
@@ -52,6 +60,6 @@ self.addEventListener('fetch', (e) => {
     return e.respondWith(cacheFirst(req, SHELL));
   }
   if (req.mode === 'navigate' || url.pathname === '/bridge/core.js') {
-    return e.respondWith(networkFirst(req));
+    return e.respondWith(swr(e, req));
   }
 });

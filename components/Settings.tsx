@@ -2,8 +2,6 @@
 import { useEffect, useState } from 'react';
 import { clearGameData, setCloak, setNickname, setSettings, useStore } from '@/lib/storage';
 import { keyLabel } from '@/lib/cloak';
-import { games } from '@/lib/catalog';
-import { offlineStatus, removeOffline, saveOffline } from '@/lib/offline';
 import { flush } from '@/lib/scores';
 import s from './Settings.module.css';
 
@@ -20,14 +18,11 @@ export default function Settings() {
   const store = useStore();
   const { touch, muted } = store.settings;
   const [name, setName] = useState<string | null>(null);
-  const [usage, setUsage] = useState<{ local: number; total?: number } | null>(null);
+  const [usage, setUsage] = useState<{ local: number } | null>(null);
   const [cleared, setCleared] = useState(false);
   const [nickError, setNickError] = useState(false);
 
-  const measure = async () => {
-    const est = await navigator.storage?.estimate?.().catch(() => undefined);
-    setUsage({ local: localBytes(), total: est?.usage });
-  };
+  const measure = () => setUsage({ local: localBytes() });
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { measure(); }, []);
 
@@ -89,11 +84,7 @@ export default function Settings() {
       <section className={s.row}>
         <div>
           <h2>Storage</h2>
-          <p>
-            {usage
-              ? `Saved games use ${MB(usage.local)}${usage.total != null ? ` (${MB(usage.total)} with offline copies)` : ''}.`
-              : 'Measuring…'}
-          </p>
+          <p>{usage ? `Saved games use ${MB(usage.local)}.` : 'Measuring…'}</p>
           {usage && usage.local > WARN && (
             <p className={s.warn} role="status">Storage is nearly full. Clearing game data frees it; your scores and favorites stay.</p>
           )}
@@ -112,8 +103,6 @@ export default function Settings() {
           Clear game data
         </button>
       </section>
-
-      <OfflineGames onChange={measure} />
     </div>
   );
 }
@@ -199,62 +188,3 @@ function CloakSettings() {
   );
 }
 
-type Status = 'saved' | 'partial' | 'none' | 'busy' | 'error';
-
-function OfflineGames({ onChange }: { onChange: () => void }) {
-  const [status, setStatus] = useState<Record<string, Status>>({});
-  const [supported, setSupported] = useState(true);
-
-  useEffect(() => {
-    if (!('caches' in window) || !('serviceWorker' in navigator)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSupported(false);
-      return;
-    }
-    games.forEach((g) => offlineStatus(g.id).then((v) => setStatus((s) => ({ ...s, [g.id]: v }))));
-  }, []);
-
-  const run = async (id: string, fn: () => Promise<unknown>) => {
-    setStatus((s) => ({ ...s, [id]: 'busy' }));
-    try {
-      await fn();
-      setStatus((s) => ({ ...s, [id]: 'none' }));
-      const v = await offlineStatus(id);
-      setStatus((s) => ({ ...s, [id]: v }));
-    } catch {
-      setStatus((s) => ({ ...s, [id]: 'error' }));
-    }
-    onChange();
-  };
-
-  return (
-    <section className={s.block}>
-      <h2>Offline games</h2>
-      <p>Saved games play without a connection. The browser can delete copies when space runs low; download them again here.</p>
-      {!supported ? (
-        <p className={s.warn}>This browser cannot save games for offline play.</p>
-      ) : (
-        <ul className={s.games}>
-          {games.map((g) => {
-            const st = status[g.id];
-            return (
-              <li key={g.id}>
-                <span className={s.gameName}>{g.title}</span>
-                <span className={s.state} role="status">
-                  {st === 'saved' ? 'Saved' : st === 'partial' ? 'Some files were removed' : st === 'busy' ? 'Working…' : st === 'error' ? 'Download failed' : st === 'none' ? 'Not saved' : ''}
-                </span>
-                {st === 'saved' ? (
-                  <button type="button" className="pill ghost" onClick={() => run(g.id, () => removeOffline(g.id))}>Remove</button>
-                ) : (
-                  <button type="button" className="pill dark" disabled={st === 'busy'} onClick={() => run(g.id, () => saveOffline(g.id))}>
-                    {st === 'partial' || st === 'error' ? 'Download again' : 'Download'}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
-  );
-}

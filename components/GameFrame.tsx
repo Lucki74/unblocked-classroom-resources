@@ -20,6 +20,7 @@ const useCoarse = () => useSyncExternalStore(coarse, () => matchMedia('(pointer:
 export default function GameFrame({ game }: { game: Game }) {
   const store = useStore();
   const wrap = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(0);
   const [nonce, setNonce] = useState(0);
@@ -83,8 +84,10 @@ export default function GameFrame({ game }: { game: Game }) {
     setNonce((n) => n + 1);
   };
 
+  // Fullscreen the stage alone — game only, no toolbar or page chrome around it.
+  type FsEl = HTMLDivElement & { webkitRequestFullscreen?: () => void };
   const fullscreen = async () => {
-    const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
+    const el = stage.current as FsEl | null;
     if (!el) return;
     if (matchMedia('(display-mode: standalone)').matches) return setFallbackFull((v) => !v);
     try {
@@ -95,6 +98,10 @@ export default function GameFrame({ game }: { game: Game }) {
     } catch {
       setFallbackFull((v) => !v);
     }
+  };
+  const exitFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setFallbackFull(false);
   };
 
   return (
@@ -139,7 +146,7 @@ export default function GameFrame({ game }: { game: Game }) {
           <p className="small muted">Restart reloads the game. Your best score is saved on this device.</p>
         </div>
       )}
-      <div className={s.stage}>
+      <div ref={stage} className={s.stage}>
         {!cloaked && (
           <iframe
             key={nonce}
@@ -151,6 +158,7 @@ export default function GameFrame({ game }: { game: Game }) {
             onLoad={() => { frame.current?.focus(); registerFrame(frame.current); }}
           />
         )}
+        <button type="button" className={`round ${s.fsExit}`} aria-label="Exit fullscreen" title="Exit fullscreen" onClick={exitFull}>✕</button>
       </div>
       {showTouch && <TouchControls profile={game.controls} press={press} />}
       <p className={s.legend}>{game.keys}</p>
