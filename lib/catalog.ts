@@ -226,6 +226,30 @@ export const games: Game[] = [
     thumb: '/thumbs/sorades-13k.webp',
     tint: 'ink',
   },
+  {
+    id: 'radius-raid',
+    title: 'Radius Raid',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Twin-stick space shooter where you hold off waves of shapes, grab power-ups and chase the high score.',
+    tags: ['shooter', 'arcade', 'twin-stick', 'js13k'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/jackrugile/radius-raid-js13k',
+      license: 'MIT',
+      authors: ['Jack Rugile'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/radius-raid/index.html',
+    controls: 'direct-touch',
+    keys: 'WASD/arrows move · mouse aim and fire · F autofire · P pause · touch: left stick, right aim-fire',
+    score: { unit: 'pts', higherIsBetter: true, max: 1_000_000, minRunMs: 8_000 },
+    ram: 'light',
+    popular: 10,
+    thumb: '/thumbs/radius-raid.webp',
+    tint: 'coral',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
