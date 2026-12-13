@@ -202,6 +202,30 @@ export const games: Game[] = [
     thumb: '/thumbs/snow-rider-3d.webp',
     tint: 'sky',
   },
+  {
+    id: 'sorades-13k',
+    title: 'Starship SORADES 13K',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Scrolling space shooter in the vein of Raptor — survive 13 waves, grab power-ups and chase the high score.',
+    tags: ['shooter', 'arcade', 'space', 'js13k', 'retro'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/maettig/starship-sorades-13k',
+      license: 'CC-BY-SA-3.0-DE',
+      authors: ['Thiemo Mõttig'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/sorades-13k/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows or WASD move · X fire · P pause · touch: left stick, right fire',
+    score: { unit: 'pts', higherIsBetter: true, max: 1_000_000, minRunMs: 60_000 },
+    ram: 'light',
+    popular: 9,
+    thumb: '/thumbs/sorades-13k.webp',
+    tint: 'ink',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
