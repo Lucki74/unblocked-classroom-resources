@@ -250,6 +250,29 @@ export const games: Game[] = [
     thumb: '/thumbs/radius-raid.webp',
     tint: 'coral',
   },
+  {
+    id: 'js-racer',
+    title: 'JavaScript Racer',
+    category: 'racing',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Pseudo-3D road racer in the arcade style, weaving through traffic over hills and curves for a faster lap.',
+    tags: ['racing', 'arcade', 'retro', 'time-trial'],
+    source: {
+      kind: 'best-effort',
+      url: 'https://github.com/jakesgordon/javascript-racer',
+      license: 'MIT (code)',
+      authors: ['Jake Gordon'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/js-racer/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows or WASD drive · touch: left stick steers, right side holds the gas',
+    ram: 'light',
+    popular: 11,
+    thumb: '/thumbs/js-racer.webp',
+    tint: 'sky',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
