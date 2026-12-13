@@ -321,6 +321,30 @@ export const games: Game[] = [
     thumb: '/thumbs/captain-rogers.webp',
     tint: 'ink',
   },
+  {
+    id: 'clumsy-bird',
+    title: 'Clumsy Bird',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Flap a small bird through the gaps between pipes, one tap at a time.',
+    tags: ['action', 'arcade', 'one-button', 'flappy'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/ellisonleao/clumsy-bird',
+      license: 'GPL-3.0',
+      authors: ['Ellison Leão'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/clumsy-bird/index.html',
+    controls: 'one-button',
+    keys: 'Space or click to flap, M mute · touch: tap to flap',
+    score: { unit: 'pts', higherIsBetter: true, max: 10000, minRunMs: 4000 },
+    ram: 'light',
+    popular: 14,
+    thumb: '/thumbs/clumsy-bird.webp',
+    tint: 'teal',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
