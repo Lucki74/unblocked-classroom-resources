@@ -345,6 +345,30 @@ export const games: Game[] = [
     thumb: '/thumbs/clumsy-bird.webp',
     tint: 'teal',
   },
+  {
+    id: 'underrun',
+    title: 'Underrun',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Reboot a failing facility level by level while shooting your way through its spiders and sentries.',
+    tags: ['action', 'shooter', 'twin-stick', 'sci-fi'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/phoboslab/underrun',
+      license: 'MIT',
+      authors: ['Dominic Szablewski', 'Andreas Lösch'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/underrun/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows or WASD move, mouse aims and fires · touch: left stick moves, right stick aims and fires',
+    score: { unit: 'level', higherIsBetter: true, max: 3, minRunMs: 20000 },
+    ram: 'medium',
+    popular: 15,
+    thumb: '/thumbs/underrun.webp',
+    tint: 'coral',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));

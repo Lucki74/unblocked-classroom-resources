@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<script src="/bridge/core.js"></script>
+	<meta charset="UTF-8">
+	<title>UNDERRUN</title>
+	<style>
+		div:last-child {color: #e90;}
+		b{animation: r 1s infinite;}
+		@keyframes r {50%{opacity:0;}}
+		#c{width:100%;image-rendering:optimizeSpeed;image-rendering:pixelated;cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHAQMAAAD+nMWQAAAABGdBTUEAALGPC/xhBQAAAAZQTFRFAAAA////pdmf3QAAAAF0Uk5TAEDm2GYAAAATSURBVAjXYxBgEGBgYDgGxEAWAAc4AQebSvKuAAAAAElFTkSuQmCC),auto;}
+		#a{font-weight:bold;color:#c80;position:absolute;top:4vw;left:2vw;font-size:1.6vw;overflow:hidden;white-space: nowrap;width:94%;text-shadow: 0 0 7px #f70;transition:opacity 1s;}
+		/* UCR: keep 16:9 inside any frame */
+		#c{position:fixed;width:min(100vw,177.78vh);left:calc(50vw - min(50vw,88.89vh));top:0;touch-action:none}
+		#a{left:calc(50vw - min(50vw,88.89vh) + min(2vw,3.5vh));top:min(4vw,7vh);font-size:min(1.6vw,2.8vh);pointer-events:none}
+		html,body{height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+	</style>
+</head>
+<body style="margin:0;background:#000">
+	<canvas id="c" width=320 height=180></canvas>
+	<code id="a"></code>
+	<script type="text/javascript" src="source/game.js"></script>
+	<script type="text/javascript" src="source/random.js"></script>
+	<script type="text/javascript" src="source/renderer.js"></script>
+	<script type="text/javascript" src="source/entity.js"></script>
+	<script type="text/javascript" src="source/entity-cpu.js"></script>
+	<script type="text/javascript" src="source/entity-player.js"></script>
+	<script type="text/javascript" src="source/entity-plasma.js"></script>
+	<script type="text/javascript" src="source/entity-spider.js"></script>
+	<script type="text/javascript" src="source/entity-sentry.js"></script>
+	<script type="text/javascript" src="source/entity-particle.js"></script>
+	<script type="text/javascript" src="source/entity-health.js"></script>
+	<script type="text/javascript" src="source/entity-explosion.js"></script>
+
+	<script type="text/javascript" src="source/sonantx-reduced.js"></script>
+	<script type="text/javascript" src="source/music-dark-meat-beat.js"></script>
+	<script type="text/javascript" src="source/sound-effects.js"></script>
+	<script type="text/javascript" src="source/audio.js"></script>
+
+	<script type="text/javascript" src="source/terminal.js"></script>
+	<script type="text/javascript" src="source/main.js"></script>
+	<script src="adapter.js"></script>
+</body></html>
