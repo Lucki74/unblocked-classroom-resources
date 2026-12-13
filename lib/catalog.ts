@@ -297,6 +297,30 @@ export const games: Game[] = [
     thumb: '/thumbs/survivor.webp',
     tint: 'sun',
   },
+  {
+    id: 'captain-rogers',
+    title: 'Captain Rogers',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'Hold to thrust and release to fall while steering Captain Rogers through the asteroid belt of Sirius.',
+    tags: ['action', 'arcade', 'space', 'one-button'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/EnclaveGames/Captain-Rogers',
+      license: 'CC BY-NC 4.0',
+      authors: ['Andrzej Mazur', 'Enclave Games'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/captain-rogers/index.html',
+    controls: 'direct-touch',
+    keys: 'Hold Up or the mouse to fly, B bomb, P pause · touch: hold to fly, tap the bomb icon',
+    score: { unit: 'points', higherIsBetter: true, max: 100000, minRunMs: 8000 },
+    ram: 'light',
+    popular: 13,
+    thumb: '/thumbs/captain-rogers.webp',
+    tint: 'ink',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
