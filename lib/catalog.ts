@@ -273,6 +273,30 @@ export const games: Game[] = [
     thumb: '/thumbs/js-racer.webp',
     tint: 'sky',
   },
+  {
+    id: 'survivor',
+    title: 'SURVIVOR',
+    category: 'retro',
+    tier: 'core',
+    added: '2026-12-13',
+    summary: 'A remake of the 1983 Commodore 64 shooter where you fly over a wrap-around grid and take out turrets until each base blows up.',
+    tags: ['retro', 'shooter', 'arcade', 'space'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/scottschiller/SURVIVOR',
+      license: 'CC BY-NC 3.0',
+      authors: ['Scott Schiller'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/survivor/index.html',
+    controls: 'direct-touch',
+    keys: 'Arrows drive, Shift or Ctrl fire, Space smartbomb · touch: left stick drives, right side fires, BOMB button',
+    score: { unit: 'points', higherIsBetter: true, max: 1000000, minRunMs: 8000 },
+    ram: 'light',
+    popular: 12,
+    thumb: '/thumbs/survivor.webp',
+    tint: 'sun',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
