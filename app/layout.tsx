@@ -17,7 +17,15 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: branding.siteTitle, description: branding.description },
 };
 
-export const viewport: Viewport = { themeColor: branding.themeColor };
+// maximumScale/userScalable lock pinch-zoom on iPad: a stray two-finger pinch used to rescale
+// the page and drag the game out of view. The game surface also blocks gesture* events.
+export const viewport: Viewport = {
+  themeColor: branding.themeColor,
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

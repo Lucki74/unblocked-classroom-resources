@@ -25,7 +25,7 @@ export default function GameFrame({ game }: { game: Game }) {
   const started = useRef(0);
   const [nonce, setNonce] = useState(0);
   const [help, setHelp] = useState(false);
-  const [fallbackFull, setFallbackFull] = useState(false);
+  const [theater, setTheater] = useState(false);
   const isCoarse = useCoarse();
   const cloaked = useCloaked();
   const { touch, muted } = store.settings;
@@ -76,6 +76,37 @@ export default function GameFrame({ game }: { game: Game }) {
     return () => { el.src = 'about:blank'; registerFrame(null); };
   }, [game.entry, nonce, cloaked]);
 
+  // iPad: a two-finger pinch used to zoom the page (Safari fires gesture* on the document, which
+  // touch-action alone does not stop), so the game slid off-screen. Block the gesture outright
+  // and swallow two-finger touchmove over the game surface.
+  useEffect(() => {
+    const stop = (e: Event) => e.preventDefault();
+    const onTouchMove = (e: TouchEvent) => { if (e.touches.length > 1) e.preventDefault(); };
+    document.addEventListener('gesturestart', stop);
+    document.addEventListener('gesturechange', stop);
+    document.addEventListener('gestureend', stop);
+    const el = wrap.current;
+    el?.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      document.removeEventListener('gesturestart', stop);
+      document.removeEventListener('gesturechange', stop);
+      document.removeEventListener('gestureend', stop);
+      el?.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
+
+  // The stage already tracks the viewport, so the iframe (and the game inside it) resizes on its
+  // own; this only re-sends focus so a rotated iPad keeps the keyboard/touch input on the game.
+  useEffect(() => {
+    const onResize = () => frame.current?.focus();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
   const press = useCallback((k: keyof typeof KEYS, down: boolean) => {
     send(frame.current, { type: 'key', ...KEYS[k], down });
   }, []);
@@ -84,28 +115,26 @@ export default function GameFrame({ game }: { game: Game }) {
     setNonce((n) => n + 1);
   };
 
-  // Fullscreen the stage alone — game only, no toolbar or page chrome around it.
-  type FsEl = HTMLDivElement & { webkitRequestFullscreen?: () => void };
-  const fullscreen = async () => {
-    const el = stage.current as FsEl | null;
-    if (!el) return;
-    if (matchMedia('(display-mode: standalone)').matches) return setFallbackFull((v) => !v);
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (el.requestFullscreen) await el.requestFullscreen();
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else setFallbackFull((v) => !v);
-    } catch {
-      setFallbackFull((v) => !v);
-    }
-  };
-  const exitFull = () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    setFallbackFull(false);
-  };
+  // "Fullscreen" fills the tab instead of the OS fullscreen: the stage is fixed over the page,
+  // so the game gets the whole viewport with no browser chrome change and no F11-style takeover.
+  // Escape leaves it, and the exit button in the corner toggles the same state back.
+  const toggleTheater = () => setTheater((v) => !v);
+
+  useEffect(() => {
+    if (!theater) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setTheater(false); };
+    window.addEventListener('keydown', onKey);
+    // The page must not scroll behind the fixed stage while it is up.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [theater]);
 
   return (
-    <div ref={wrap} className={`${s.wrap} ${fallbackFull ? s.full : ''}`}>
+    <div ref={wrap} className={`${s.wrap} ${theater ? s.full : ''}`}>
       <div className={s.toolbar} role="toolbar" aria-label="Game controls">
         <Link href="/" className={s.back}><Icon name="back" />Back</Link>
         <h1 className={s.title}>{game.title}</h1>
@@ -127,7 +156,7 @@ export default function GameFrame({ game }: { game: Game }) {
           <button type="button" className={`round ${s.fav}`} aria-label="Favorite" title="Favorite" aria-pressed={fav} onClick={() => toggleFavorite(game.id)}>
             <Icon name="heart" filled={fav} />
           </button>
-          <button type="button" className="round" aria-label="Fullscreen" title="Fullscreen" onClick={fullscreen}><Icon name="fullscreen" /></button>
+          <button type="button" className="round" aria-label="Fill the tab" title="Fill the tab" aria-pressed={theater} onClick={toggleTheater}><Icon name="fullscreen" /></button>
           {game.controls !== 'direct-touch' && (
             <div className={s.seg} role="group" aria-label="Touch controls">
               {(['auto', 'on', 'off'] as const).map((v) => (
@@ -158,7 +187,9 @@ export default function GameFrame({ game }: { game: Game }) {
             onLoad={() => { frame.current?.focus(); registerFrame(frame.current); }}
           />
         )}
-        <button type="button" className={`round ${s.fsExit}`} aria-label="Exit fullscreen" title="Exit fullscreen" onClick={exitFull}>✕</button>
+        {theater && (
+          <button type="button" className={`round ${s.fsExit}`} aria-label="Exit fill-the-tab" title="Exit" onClick={toggleTheater}><Icon name="close" /></button>
+        )}
       </div>
       {showTouch && <TouchControls profile={game.controls} press={press} />}
       <p className={s.legend}>{game.keys}</p>

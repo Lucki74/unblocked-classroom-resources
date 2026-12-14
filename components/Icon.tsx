@@ -17,6 +17,7 @@ const paths = {
   play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   gear: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5m0 13V21m9-9h-2.5m-13 0H3m15.4-6.4-1.8 1.8M7.4 16.6l-1.8 1.8m12.8 0-1.8-1.8M7.4 7.4 5.6 5.6" /></>,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
 };
 
 export type IconName = keyof typeof paths;
