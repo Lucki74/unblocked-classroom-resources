@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site icon concepts</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3ee,#0e0e11);--fg:light-dark(#141310,#f3f2ee);--fg2:light-dark(#57534a,#aaa7a0);--card:light-dark(#fff,#18181c);--line:light-dark(rgb(20 18 14/.1),rgb(255 255 255/.09))}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:clamp(20px,4vw,56px)}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.02em;margin:0 0 6px}p.lead{color:var(--fg2);margin:0 0 32px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:18px}
+.big{width:160px;height:160px;border-radius:36px;box-shadow:0 18px 40px rgb(0 0 0/.25)}
+h2{margin:0;font-size:20px}h2 span{color:var(--fg2);font-weight:500}.d{color:var(--fg2);margin:0}
+.sizes{display:flex;align-items:end;gap:14px;flex-wrap:wrap}.sizes img{display:block}
+.tabs{display:grid;gap:8px}.tab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px 10px 0 0;font-size:13px;width:max-content}
+.tab.l{background:#dfe3e8;color:#202124}.tab.k{background:#35363a;color:#e8eaed}
+.home{display:flex;gap:16px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#2b3a67,#8a4f7d)}
+.home div{display:grid;justify-items:center;gap:6px;color:#fff;font-size:11px}.home img{width:60px;height:60px;border-radius:14px}
+</style></head><body>
+<h1>Three site icons for Classroom Resources</h1>
+<p class="lead">Each is shown large, at real favicon sizes, in light and dark browser tabs, and on an iPad home screen. The SVGs are in this folder.</p>
+<div class="grid" id="g"></div>
+<script>
+const C=[['a-play-c.svg','A','Play C','A heavy C that opens into a play button, on the violet to coral gradient. Reads as the site initial first and a game second.'],
+['b-stack.svg','B','Stack','Three game cards fanned like the Explore shelves, the front one carrying a play mark. Dark tile, so it stands out on light tabs.'],
+['c-bookmark.svg','C','Bookmark','A school bookmark with a play button cut through it, on a teal to blue gradient. The most classroom-looking of the three.']];
+g.innerHTML=C.map(([f,k,n,d])=>`<article><img class="big" src="${f}" alt="Concept ${k}"><h2>${k} <span>${n}</span></h2><p class="d">${d}</p>
+<div class="sizes">${[16,24,32,48,64].map(s=>`<img src="${f}" width="${s}" height="${s}" alt="">`).join('')}</div>
+<div class="tabs"><div class="tab l"><img src="${f}" width="16" height="16" alt="">Classroom Resources</div><div class="tab k"><img src="${f}" width="16" height="16" alt="">Classroom Resources</div></div>
+<div class="home"><div><img src="${f}" alt="">Classroom</div></div></article>`).join('');
+</script></body></html>
