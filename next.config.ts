@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
         // Unity wants application/wasm or it drops streaming compilation (it still boots via
         // ArrayBuffer fallback, but slower). Wildcard sources don't match public/ files here,
         // so every path is listed.
-        source: "/games/ragdoll-archers/Build/d47cbbbcaabab6b66593391aec42e135.wasm.br",
+        source: "/games/ragdoll-archers/Build/d47cbbbcaabab6b66593391aec42e135.wasm.bin",
         headers: [{ key: "Content-Type", value: "application/wasm" }],
       },
       {
@@ -49,8 +49,8 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/wasm" },
         ],
       },
-      // Ragdoll Archers' loader (build 42) decompresses .br itself (verified: it boots from raw
-      // bytes), so its Build files deliberately get NO Content-Encoding header.
+      // Ragdoll Archers' loader (build 42) decompresses brotli itself, so its .bin Build files
+      // deliberately get NO Content-Encoding header. Vercel only auto-encodes names ending in .br.
     ];
   },
 };
