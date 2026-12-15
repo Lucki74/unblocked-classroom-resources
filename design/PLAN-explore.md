@@ -36,7 +36,8 @@ git rebase main
    3. Never draw, generate or rebuild game art as SVG, and never use AI-generated images, letter tiles or placeholder art for a game. SVG stays allowed for interface icons (search, settings, arrows and so on).
    Save the originals under `public/art/<id>.<ext>` and record the source URL of each in `docs/art-sources.md`. Generate AVIF and WebP sizes at build time (a card size around 480px wide and a hero size around 1600px), and set `thumb`, `hero` and `color` for every game in the catalog. Pick `color` from the art, starting from the values in `design/concepts/shared/games.js`. Check every image by eye in the screenshot pass, and redo any that look blurry, cropped badly or wrong.
 6. Self-host Unbounded (500 to 700) and Onest (400 to 600) as woff2 subsets with `font-display: swap`. Do not load Google Fonts at runtime, because school filters often block it.
-7. Remove the Next block from `AGENTS.md`, since it no longer applies.
+7. Use the chosen site icon, concept B (Stack) from `design/icons/b-stack.svg`: three fanned game cards on a dark tile. Copy it to `public/icons/site.svg` and use it as the favicon. Render PNGs from it at 180 (apple-touch-icon), 192 and 512 (manifest, plus a 512 maskable with extra padding) with Playwright or sharp, and commit them to `public/icons/`. Delete `public/icons/cloak-favicon.svg`, and set the theme color to the tile's dark `#141318` (or `light-dark()` pairs in the meta tags). Do not redraw or restyle the icon.
+8. Remove the Next block from `AGENTS.md`, since it no longer applies.
 
 Commit: `astro skeleton`.
 
