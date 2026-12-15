@@ -1,0 +1,17 @@
+const pw = await import('file:///C:/Users/lrame/AppData/Roaming/npm/node_modules/playwright/index.mjs');
+const eng = process.env.WK ? pw.webkit : pw.chromium;
+const b = await eng.launch(process.env.WK ? {} : { args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+const p = await (await b.newContext({ viewport:{width:1000,height:600} })).newPage();
+p.on('pageerror',e=>console.log('PE',String(e).slice(0,200)));
+await p.goto('http://localhost:3111/play/eaglercraft', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(25000);
+const F = () => p.frames().find(f=>f.url().includes('/games/eaglercraft/'));
+await F().evaluate(() => { window.__kd=0; window.addEventListener('keydown',()=>window.__kd++,true); });
+await p.evaluate(() => { window.__pk=0; window.addEventListener('keydown',()=>window.__pk++,true); });
+const read = async (l) => console.log(l, 'iframe', await F().evaluate(()=>window.__kd), 'parent', await p.evaluate(()=>window.__pk), 'hasFocus', await F().evaluate(()=>document.hasFocus()));
+await read('start');
+await p.keyboard.press('KeyW'); await read('real W, no click');
+await p.mouse.click(500, 250); await p.waitForTimeout(500);
+await p.keyboard.press('KeyW'); await read('real W after click');
+await p.keyboard.press('KeyE'); await read('real E after click');
+await b.close();

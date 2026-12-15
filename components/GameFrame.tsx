@@ -59,6 +59,24 @@ export default function GameFrame({ game }: { game: Game }) {
 
   useEffect(() => { send(frame.current, { type: 'mute', value: muted }); }, [muted]);
 
+  // Safari can leave the iframe unfocused after a tap (the game cancels the touch default), so
+  // every key then lands on this page and the game never hears it. Keys that reach the page
+  // body are re-focused and forwarded to the game; with the iframe focused none arrive here.
+  useEffect(() => {
+    const fwd = (down: boolean) => (e: KeyboardEvent) => {
+      const f = frame.current;
+      if (!f || e.metaKey || e.ctrlKey || e.altKey || e.key === 'Escape' || e.key === 'Tab') return;
+      if (document.activeElement !== document.body) return;
+      if (down) { f.focus(); f.contentWindow?.focus(); }
+      send(f, { type: 'key', key: e.key, code: e.code, keyCode: e.keyCode, down });
+      if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+    };
+    const dn = fwd(true), up = fwd(false);
+    window.addEventListener('keydown', dn);
+    window.addEventListener('keyup', up);
+    return () => { window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); };
+  }, []);
+
   useEffect(() => {
     const onVis = () => send(frame.current, { type: document.hidden ? 'pause' : 'resume' });
     document.addEventListener('visibilitychange', onVis);

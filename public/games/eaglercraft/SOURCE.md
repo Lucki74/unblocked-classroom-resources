@@ -35,4 +35,4 @@
   on the iPad use render distance 6 and 0.75 resolution there.
 - Worlds save to the game's own `localStorage` quota — the site's "Clear site data" covers it.
 - SW: the folder is one 36 MB file; `files.json` lists it, cached as `game-eaglercraft` on first
-  open.
+  open.- `adapter.js`: calls window.focus() on every pointer or touch gesture (Safari may leave the iframe unfocused). Parent `GameFrame` forwards keys that land on the page body to the game.
