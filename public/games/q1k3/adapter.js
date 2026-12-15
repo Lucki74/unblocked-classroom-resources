@@ -10,6 +10,22 @@
     return canvas;
   }
 
+  /* The game reads e.code (physical key). On AZERTY the keys labelled W and A report KeyZ and
+     KeyQ, which the game ignores, so players who press the labels cannot walk forward or left.
+     Re-dispatch those two as the codes the game expects. */
+  var AZ = { w: 'KeyW', a: 'KeyA' };
+  var AZFROM = { w: 'KeyZ', a: 'KeyQ' };
+  function remap(e) {
+    var k = (e.key || '').toLowerCase();
+    if (!AZ[k] || e.code !== AZFROM[k] || e.__ucrRemap) return;
+    e.stopImmediatePropagation();
+    var ev = new KeyboardEvent(e.type, { code: AZ[k], key: e.key, bubbles: true, cancelable: true });
+    ev.__ucrRemap = true;
+    document.dispatchEvent(ev);
+  }
+  window.addEventListener('keydown', remap, true);
+  window.addEventListener('keyup', remap, true);
+
   var held = {};
   function key(code, down) {
     if (!!held[code] === down) return;
