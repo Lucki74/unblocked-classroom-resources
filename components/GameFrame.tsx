@@ -17,6 +17,11 @@ const coarse = (cb: () => void) => {
 };
 const useCoarse = () => useSyncExternalStore(coarse, () => matchMedia('(pointer: coarse)').matches, () => false);
 
+/** Navigate a frame without adding a joint-session-history entry. */
+function goFrame(el: HTMLIFrameElement, url: string) {
+  try { el.contentWindow!.location.replace(url); } catch { el.src = url; }
+}
+
 export default function GameFrame({ game }: { game: Game }) {
   const store = useStore();
   const wrap = useRef<HTMLDivElement>(null);
@@ -87,12 +92,28 @@ export default function GameFrame({ game }: { game: Game }) {
   // Blank the frame then, so canvas, WebGL, audio and memory go with it; reload it when shown again.
   // `cloaked` is here too: the cloak unmounts the iframe, so blank it and unregister
   // it before it goes away, and reload it when the cloak comes down.
+  // Two things keep this off the back button: the frame is re-pointed with location.replace
+  // (assigning `src` on a loaded iframe adds a session-history entry, so the first Back press
+  // only stepped the iframe), and the first load waits a beat so the page paints and stays
+  // clickable before the game starts hogging the shared main thread.
+  const blanked = useRef(false);
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
-    if (el.getAttribute('src') !== game.entry) el.src = game.entry;
-    return () => { el.src = 'about:blank'; registerFrame(null); };
+    const t = setTimeout(() => {
+      if (!el.getAttribute('src')) el.src = game.entry;
+      else if (blanked.current) goFrame(el, game.entry);
+      blanked.current = false;
+    }, 120);
+    return () => {
+      clearTimeout(t);
+      if (el.getAttribute('src')) { blanked.current = true; goFrame(el, 'about:blank'); }
+      registerFrame(null);
+    };
   }, [game.entry, nonce, cloaked]);
+
+  // Leaving the page (Next keeps it mounted but hidden) must not leave the tab-filling stage up.
+  useEffect(() => () => setTheater(false), []);
 
   // iPad: a two-finger pinch used to zoom the page (Safari fires gesture* on the document, which
   // touch-action alone does not stop), so the game slid off-screen. Block the gesture outright
@@ -142,14 +163,26 @@ export default function GameFrame({ game }: { game: Game }) {
     if (!theater) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setTheater(false); };
     window.addEventListener('keydown', onKey);
+    // Keys typed inside the focused game never reach this window, so Escape is also listened
+    // for on the (same-origin) game document, re-attached whenever the frame reloads.
+    const el = frame.current;
+    let doc: Document | null | undefined;
+    const hook = () => {
+      doc?.removeEventListener('keydown', onKey);
+      try { doc = el?.contentDocument; doc?.addEventListener('keydown', onKey); } catch { doc = null; }
+    };
+    hook();
+    el?.addEventListener('load', hook);
     // The page must not scroll behind the fixed stage while it is up.
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
+      el?.removeEventListener('load', hook);
+      doc?.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [theater]);
+  }, [theater, nonce, cloaked]);
 
   return (
     <div ref={wrap} className={`${s.wrap} ${theater ? s.full : ''}`}>
@@ -198,7 +231,6 @@ export default function GameFrame({ game }: { game: Game }) {
           <iframe
             key={nonce}
             ref={frame}
-            src={game.entry}
             title={game.title}
             className={s.frame}
             allow="fullscreen; autoplay; gamepad"
