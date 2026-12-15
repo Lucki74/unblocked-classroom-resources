@@ -2,7 +2,8 @@
    level), so the score is the number of levels cleared: next_level() is wrapped and
    reports current_level each time it advances. Pause holds requestAnimationFrame
    callbacks and suspends audio. Touch: left 45% is an 8-way stick (arrow keys), the
-   right side is an aim stick that fires while held; a plain tap fires at that point. */
+   right side is an aim stick that fires while held; a plain tap fires at that point.
+   Start: a tap or key before the intro finishes is queued, and a key press starts the game. */
 (function () {
   var next = window.next_level;
   window.next_level = function (callback) {
@@ -53,12 +54,27 @@
   // The point the game measures aim angles from (see entity-player.js).
   function aimFrom() { return { x: c.width * 0.5, y: c.height * 0.8 - 34 }; }
 
+  // The title screen waits for document.onclick, which only exists once the music has been
+  // synthesised (several seconds on an iPad). Any tap or key before then is remembered and
+  // replayed, and a key press starts the game too (the stock build needs a mouse click).
+  var wantStart = false;
+  function start() {
+    wantStart = true;
+    if (document.onclick) { wantStart = false; document.onclick(); return true; }
+    return false;
+  }
+  var wait = setInterval(function () {
+    if (!wantStart) return;
+    if (document.onclick) start();
+  }, 100);
+  document.addEventListener('keydown', function () { if (!window.entity_player) start(); }, true);
+
   var stick = null, aim = null;
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse') return;
     e.preventDefault();
-    // The title screen waits for document.onclick, which iOS may not deliver.
-    if (document.onclick) { document.onclick(); return; }
+    if (!window.entity_player && !document.onclick) { start(); return; }
+    if (document.onclick) { start(); return; }
     var here = { id: e.pointerId, x: e.clientX, y: e.clientY };
     if (e.clientX < innerWidth * 0.45) { if (!stick) stick = here; }
     else if (!aim) {

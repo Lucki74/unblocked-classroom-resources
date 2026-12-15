@@ -1,0 +1,12 @@
+const { chromium } = await import('file:///C:/Users/lrame/AppData/Roaming/npm/node_modules/playwright/index.mjs');
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const p = await (await b.newContext({ viewport:{width:1000,height:600} })).newPage();
+p.on('console',m=>{ if(/FWD/.test(m.text())) console.log('C:',m.text()); });
+p.on('pageerror',e=>console.log('PE',String(e).slice(0,300)));
+await p.goto('http://localhost:3111/play/underrun', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(5000);
+console.log(await p.evaluate(()=>({ae: document.activeElement.tagName, ff: document.querySelector('iframe').contentDocument.hasFocus()})));
+console.log('hyd', await p.evaluate(()=>Object.keys(document.querySelector('button')).join(',').slice(0,80))); await p.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'a'})));
+await p.keyboard.press('Space'); await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>({ae: document.activeElement.tagName, ff: document.querySelector('iframe').contentDocument.hasFocus()})));
+await b.close();

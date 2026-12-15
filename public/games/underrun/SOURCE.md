@@ -32,3 +32,4 @@
 - `ram: 'medium'` (WebGL, 320x180 upscaled). Sound and music are generated at load, which
   delays the title screen by a few seconds.
 - The levels are very dark by design.
+- `adapter.js`: a tap or key before the intro finishes is queued and starts the game once `document.onclick` exists. A key press starts the game too (stock build needs a mouse click).
