@@ -6,7 +6,7 @@ import s from './GameCard.module.css';
 
 export default function GameCard({ game, best, compact }: { game: Game; best?: number; compact?: boolean }) {
   return (
-    <Link href={`/play/${game.id}`} className={s.card}>
+    <Link href={`/play/${game.id}`} className={s.card} prefetch={compact ? false : undefined}>
       <div className={`${s.field} ${s[game.tint ?? 'sky']}`}>
         {game.thumb ? (
           <img src={game.thumb} alt="" width={112} height={112} loading="lazy" decoding="async" />

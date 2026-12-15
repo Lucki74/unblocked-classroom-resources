@@ -1,7 +1,7 @@
 // Hand-written service worker. Bump VERSION to drop every cache, game copies included.
 // v3: navigations went stale-while-revalidate (instant paint, background refresh — school
 // Wi-Fi is slow and flaky), and the version bump clears caches filled during the v2 era.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `shell-${VERSION}`;
 const GAME = (id) => `game-${id}`;
 const PRECACHE = ['/', '/offline', '/about', '/settings', '/bridge/core.js', '/manifest.webmanifest', '/favicon.ico', '/icons/cloak-favicon.svg'];
@@ -25,11 +25,15 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-async function cacheFirst(req, name) {
-  const hit = await caches.match(req, { ignoreSearch: true });
+// Lookups name their cache: a bare caches.match walks every cache, and a Unity or Flash game
+// asks for hundreds of files during boot. Writes ride e.waitUntil so the worker is not killed
+// mid-put, and 206 range replies are never stored (put() rejects them anyway).
+async function cacheFirst(e, req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req, { ignoreSearch: true });
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok && res.type === 'basic') (await caches.open(name)).put(req, res.clone());
+  if (res.status === 200 && res.type === 'basic') e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
   return res;
 }
 
@@ -55,9 +59,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
 
   const game = url.pathname.match(/^\/games\/([^/]+)\//);
-  if (game) return e.respondWith(cacheFirst(req, GAME(game[1])));
+  if (game) return e.respondWith(cacheFirst(e, req, GAME(game[1])));
   if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/thumbs/')) {
-    return e.respondWith(cacheFirst(req, SHELL));
+    return e.respondWith(cacheFirst(e, req, SHELL));
   }
   if (req.mode === 'navigate' || url.pathname === '/bridge/core.js') {
     return e.respondWith(swr(e, req));
