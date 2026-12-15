@@ -190,7 +190,7 @@ function update(time, delta) {
   // The office and other game elements can be moved with the mouse.
   // When the mouse is 200 pixels away from the center, it will move the office background, moving faster the further away it is.
   // The office should not fly out of bounds because of the clamp.
-  if (inGame) {
+  if (inGame && !camOpen) {
     const mouseX = this.input.mousePointer.x;
     const offsetX = mouseX - centerX;
 
@@ -221,6 +221,7 @@ function update(time, delta) {
     // Fan follows office position no matter what
     fan.x = office.x + 780;
   }
+  if (inGame) syncOfficeUI();
 }
 
 async function menuItemsAction() { // just testing
@@ -463,6 +464,8 @@ function loadGame(scene) {
 
 function loadGameAssets(scene) {
   scene.load.image('office', 'assets/textures/office/office.png');
+  scene.load.image('officeLeft', 'assets/textures/office/office-left.png');
+  scene.load.image('officeRight', 'assets/textures/office/office-right.png');
 
   scene.load.spritesheet('fan', 
     'assets/textures/office/fan.png',
@@ -491,6 +494,8 @@ function startGameLogic(scene) {
   fan = scene.add.sprite(0, 303, 'fan').setOrigin(0);
   fan.anims.play('spin', true);
 
+  buildOfficeUI(scene);
+
   inGame = true; // set inGame flag to true
 }
 
@@ -508,4 +513,98 @@ function getRandom(min, max, decimals = 0) {
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+// OFFICE UI: door and light buttons plus the camera monitor.
+// Buttons are drawn in screen space (scrollFactor 0) so they stay on the canvas at any aspect ratio.
+let camOpen = false;
+let doorState = { left: false, right: false }; // true = closed
+let officeUI = {};
+
+function makeButton(scene, x, y, w, h, label, color, onDown, onUp) {
+  const box = scene.add.rectangle(x, y, w, h, 0x15181d).setOrigin(0).setStrokeStyle(3, color).setDepth(50).setInteractive({ useHandCursor: true });
+  const txt = scene.add.text(x + w / 2, y + h / 2, label, { fontFamily: 'Arial, sans-serif', fontStyle: 'bold', fontSize: '22px', color: '#e8e8e8', align: 'center' }).setOrigin(0.5).setDepth(51);
+  box.on('pointerdown', (p, lx, ly, ev) => { if (ev) ev.stopPropagation(); onDown(box, txt); });
+  if (onUp) { box.on('pointerup', () => onUp(box, txt)); box.on('pointerout', () => onUp(box, txt)); }
+  box.label = txt;
+  return box;
+}
+
+function setDoor(scene, side, closed) {
+  doorState[side] = closed;
+  const door = officeUI[side + 'Door'];
+  scene.tweens.killTweensOf(door);
+  scene.tweens.add({ targets: door, scaleY: closed ? 1 : 0, duration: 180, ease: 'Linear' });
+  const b = officeUI[side + 'Btn'];
+  b.setStrokeStyle(3, closed ? 0xd62020 : 0x2fb34a);
+  b.label.setText(closed ? 'DOOR\nCLOSED' : 'DOOR\nOPEN');
+}
+
+function setLight(scene, side, on) {
+  office.setTexture(on ? (side === 'left' ? 'officeLeft' : 'officeRight') : 'office');
+  officeUI[side + 'Light'].setStrokeStyle(3, on ? 0xf0d020 : 0x9a9a9a);
+}
+
+function buildOfficeUI(scene) {
+  if (!scene.textures.exists('doorTex')) {
+    const g = scene.make.graphics({ x: 0, y: 0, add: false });
+    g.fillStyle(0x1b1e24, 1).fillRect(0, 0, 215, 700);
+    for (let y = 0; y < 700; y += 26) { g.fillStyle(0x2c3038, 1).fillRect(0, y, 215, 4); g.fillStyle(0x0c0d10, 1).fillRect(0, y + 4, 215, 2); }
+    g.lineStyle(4, 0x3a3f49, 1).strokeRect(2, 2, 211, 696);
+    g.generateTexture('doorTex', 215, 700);
+    g.destroy();
+  }
+  officeUI.leftDoor = scene.add.image(80, 20, 'doorTex').setOrigin(0).setScale(1, 0).setDepth(5);
+  officeUI.rightDoor = scene.add.image(1285, 20, 'doorTex').setOrigin(0).setScale(1, 0).setDepth(5);
+
+  officeUI.leftBtn = makeButton(scene, 14, 250, 118, 70, 'DOOR\nOPEN', 0x2fb34a, () => setDoor(scene, 'left', !doorState.left));
+  officeUI.leftLight = makeButton(scene, 14, 330, 118, 56, 'LIGHT', 0x9a9a9a, () => setLight(scene, 'left', true), () => setLight(scene, 'left', false));
+  officeUI.rightBtn = makeButton(scene, 1148, 250, 118, 70, 'DOOR\nOPEN', 0x2fb34a, () => setDoor(scene, 'right', !doorState.right));
+  officeUI.rightLight = makeButton(scene, 1148, 330, 118, 56, 'LIGHT', 0x9a9a9a, () => setLight(scene, 'right', true), () => setLight(scene, 'right', false));
+  [officeUI.leftBtn, officeUI.leftLight, officeUI.rightBtn, officeUI.rightLight].forEach(b => b.setScrollFactor(0));
+
+  officeUI.camBar = makeButton(scene, 440, 662, 400, 46, 'CAMERA  [ C ]', 0xdddddd, () => toggleCamera(scene));
+  officeUI.camBar.setScrollFactor(0);
+
+  buildCameraView(scene);
+  scene.input.keyboard.on('keydown-C', () => toggleCamera(scene));
+  scene.input.keyboard.on('keydown-SPACE', () => toggleCamera(scene));
+}
+
+const CAM_NAMES = ['CAM 1A\nSHOW STAGE', 'CAM 1B\nDINING AREA', 'CAM 2A\nWEST HALL', 'CAM 2B\nW. HALL CORNER', 'CAM 4A\nE. HALL', 'CAM 4B\nE. HALL CORNER'];
+
+function buildCameraView(scene) {
+  const items = [];
+  const add = (o) => { o.setDepth(100).setScrollFactor(0).setVisible(false); items.push(o); return o; };
+  add(scene.add.rectangle(0, 0, 1280, 720, 0x050806).setOrigin(0).setInteractive());
+  const stat = add(scene.add.sprite(640, 360, 'static')); stat.anims.play('buzz', true); stat.setAlpha(0.35);
+  officeUI.camTitle = add(scene.add.text(640, 190, '', { fontFamily: 'Arial, sans-serif', fontStyle: 'bold', fontSize: '54px', color: '#d8e8d8', align: 'center' }).setOrigin(0.5));
+  officeUI.camSub = add(scene.add.text(640, 300, 'NO SIGNAL', { fontFamily: 'Arial, sans-serif', fontSize: '28px', color: '#7f947f' }).setOrigin(0.5));
+  officeUI.camBtns = [];
+  CAM_NAMES.forEach((name, i) => {
+    const b = makeButton(scene, 880 + (i % 2) * 190, 400 + Math.floor(i / 2) * 78, 180, 68, name, 0x7fa87f, () => selectCamera(i));
+    b.label.setFontSize('17px');
+    add(b); add(b.label); b.setDepth(101); b.label.setDepth(102);
+    officeUI.camBtns.push(b);
+  });
+  const close = makeButton(scene, 440, 662, 400, 46, 'CLOSE CAMERA  [ C ]', 0xdddddd, () => toggleCamera(scene));
+  add(close); add(close.label); close.setDepth(101); close.label.setDepth(102);
+  officeUI.camItems = items;
+  selectCamera(0);
+}
+
+function selectCamera(i) {
+  officeUI.camTitle.setText(CAM_NAMES[i]);
+  officeUI.camBtns.forEach((b, j) => b.setStrokeStyle(3, j === i ? 0xffffff : 0x7fa87f));
+}
+
+function toggleCamera(scene) {
+  camOpen = !camOpen;
+  officeUI.camItems.forEach(o => o.setVisible(camOpen));
+  [officeUI.leftBtn, officeUI.leftLight, officeUI.rightBtn, officeUI.rightLight, officeUI.camBar].forEach(b => { b.setVisible(!camOpen); b.label.setVisible(!camOpen); });
+}
+
+function syncOfficeUI() {
+  if (!officeUI.leftDoor) return;
+  officeUI.leftDoor.x = office.x + 80;
+  officeUI.rightDoor.x = office.x + 1285;
 }
