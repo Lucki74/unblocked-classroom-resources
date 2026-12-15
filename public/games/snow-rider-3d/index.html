@@ -7,50 +7,66 @@
 <script src="/bridge/core.js"></script>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
-  #unity-container { position: absolute; inset: 0; }
-  #unity-canvas { width: 100%; height: 100%; }
-  #loading-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10141c; color: #cfd8e3; font: 14px/1.5 system-ui, sans-serif; }
+  #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #loading-cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10141c; color: #cfd8e3; font: 14px/1.5 system-ui, sans-serif; }
   #unity-progress-bar-empty { width: 220px; height: 6px; background: #2a3140; border-radius: 3px; margin-top: 14px; }
   #unity-progress-bar-full { width: 0%; height: 100%; background: #6ea8fe; border-radius: 3px; }
   .spinner { width: 42px; height: 42px; border: 4px solid #2a3140; border-top-color: #6ea8fe; border-radius: 50%; animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  #unity-warning { position: fixed; left: 50%; top: 5%; transform: translateX(-50%); z-index: 10; display: none; }
 </style>
 </head>
 <body>
-<div id="unity-container" class="unity-desktop">
-  <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <div id="loading-cover">
-    <div class="spinner"></div>
-    <div id="loading-text" style="margin-top:14px">Loading…</div>
-    <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
-  </div>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="unity-warning"></div>
+<div id="loading-cover">
+  <div class="spinner"></div>
+  <div id="loading-text" style="margin-top:14px">Loading…</div>
+  <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
 </div>
 <script>
-  /* Host page assembled from the CrazyGames gameframe config (slug snow-rider-3d), local paths. */
-  var buildUrl = 'Build';
-  var loaderUrl = buildUrl + '/snow-rider-3d_cg_v5_0_6_6.loader.js';
+  var B = 'Build/snow-rider-3d_gd_v5_0_6_6';
+  var canvas = document.getElementById('unity-canvas');
+  var loadingCover = document.getElementById('loading-cover');
+  var progressBarFull = document.getElementById('unity-progress-bar-full');
+  var warningBanner = document.getElementById('unity-warning');
+
+  function unityShowBanner(msg, type) {
+    function upd() { warningBanner.style.display = warningBanner.children.length ? 'block' : 'none'; }
+    var div = document.createElement('div');
+    div.innerHTML = msg;
+    warningBanner.appendChild(div);
+    if (type === 'error') div.style = 'background: red; padding: 10px;';
+    else {
+      if (type === 'warning') div.style = 'background: yellow; padding: 10px;';
+      setTimeout(function () { warningBanner.removeChild(div); upd(); }, 5000);
+    }
+    upd();
+  }
+
   var config = {
-
-    dataUrl: buildUrl + '/snow-rider-3d_cg_v5_0_6_6.data.br',
-
-    frameworkUrl: buildUrl + '/snow-rider-3d_cg_v5_0_6_6.framework.js.br',
-
-    codeUrl: buildUrl + '/snow-rider-3d_cg_v5_0_6_6.wasm.br',
+    dataUrl: B + '.data.unityweb',
+    frameworkUrl: B + '.framework.js.unityweb',
+    codeUrl: B + '.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Snow Rider 3d',
+    productName: 'Snow Rider 3d',
+    productVersion: '4.9',
+    errorHandler: function (message, filename, lineno) {
+      // Unity's loader alerts on ANY page script error (ad SDKs too). Returning true marks it handled.
+      try {
+        var from = String(filename || '') + ' ' + String(message || '');
+        if (/\/Build\/|framework\.js|\.wasm|\.loader\.js/i.test(from)) console.error('[Game error] ' + message);
+      } catch (e) {}
+      return true;
+    },
+    showBanner: unityShowBanner
   };
 
-  var container = document.querySelector('#unity-container');
-  var canvas = document.querySelector('#unity-canvas');
-  var loadingCover = document.querySelector('#loading-cover');
-  var progressBarEmpty = document.querySelector('#unity-progress-bar-empty');
-  var progressBarFull = document.querySelector('#unity-progress-bar-full');
-
-  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) container.className = 'unity-mobile';
-
   var unityLoader = document.createElement('script');
-  unityLoader.src = loaderUrl;
+  unityLoader.src = B + '.loader.js';
   unityLoader.onload = function () {
     createUnityInstance(canvas, config, function (progress) {
-      progressBarEmpty.style.display = '';
       progressBarFull.style.width = (100 * progress).toFixed(1) + '%';
     }).then(function (unityInstance) {
       window.unityInstance = unityInstance;
@@ -61,11 +77,65 @@
   };
   document.body.appendChild(unityLoader);
 
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+    }, 250);
+  }, false);
+
   document.addEventListener('pointerdown', function () {
-    container.focus();
     window.focus();
     canvas.focus();
   });
+
+  /* Headless self-check: a ?selftest=1 run polls from a CDP session (never blocks the game's
+     main thread) and prints the result to the console. Screenshot proof is impossible under
+     SwiftShader because the canvas never goes quiet, so the boot state is the evidence. */
+  if (/selftest=1/.test(location.search)) {
+    var n = 0;
+    setInterval(function () {
+      n++;
+      var st = window.unityInstance ? 'unity' : 'no-unity';
+      var lc = document.getElementById('loading-cover');
+      var hidden = lc && getComputedStyle(lc).display === 'none';
+      console.log('[SELFTEST ' + n + '] ' + st + ' cover=' + (hidden ? 'hidden' : 'shown') + ' bar=' + (progressBarFull ? progressBarFull.style.width : '?'));
+    }, 10000);
+  }
+</script>
+<script>
+(function(){
+  var isMobile = /Android|iPhone|iPad|iPod|IEMobile|Windows Phone|BlackBerry|Opera Mini/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!isMobile) return;
+  var sentinel = null, active = false;
+  async function requestWakeLock(){
+    if ('wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function'){
+      try{
+        sentinel = await navigator.wakeLock.request('screen');
+        active = true;
+        if (sentinel && typeof sentinel.addEventListener === 'function'){
+          sentinel.addEventListener('release', function(){
+            if (document.visibilityState === 'visible') requestWakeLock().catch(function(){});
+          });
+        }
+        return true;
+      }catch(e){}
+    }
+    return false;
+  }
+  function onGesture(){
+    document.removeEventListener('pointerdown', onGesture, true);
+    document.removeEventListener('touchend', onGesture, true);
+    requestWakeLock().catch(function(){});
+  }
+  document.addEventListener('pointerdown', onGesture, true);
+  document.addEventListener('touchend', onGesture, true);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && active && sentinel == null) requestWakeLock().catch(function(){});
+  }, false);
+})();
 </script>
 <script src="adapter.js"></script>
 </body>
