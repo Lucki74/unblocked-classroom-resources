@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concept 2 · Library dock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f2f3f5,#101113);
+  --surface:light-dark(#ffffff,#191a1e);
+  --surface-2:light-dark(#e7e9ed,#24262b);
+  --line:light-dark(rgb(16 18 22/.09),rgb(255 255 255/.08));
+  --fg:light-dark(#111317,#eef0f3);
+  --fg-2:light-dark(#525966,#a3a9b4);
+  --blue:#2f6af0;
+  --blue-text:light-dark(#2456c8,#86b0ff);
+  --blue-soft:light-dark(rgb(47 106 240/.12),rgb(110 155 255/.18));
+  --shadow:light-dark(0 12px 32px rgb(20 24 34/.12),0 14px 36px rgb(0 0 0/.5));
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,3.6vw,48px);
+  --sheet:420px;
+  font-family:'Hanken Grotesk',system-ui,sans-serif;
+  background:var(--bg);color:var(--fg);
+  accent-color:var(--blue);caret-color:var(--blue);
+  scrollbar-color:var(--surface-2) transparent;
+}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+::selection{background:var(--blue);color:#fff}
+body{min-height:100dvh;-webkit-font-smoothing:antialiased}
+button,input,select,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* header */
+.head{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(18px,env(safe-area-inset-top)) var(--pad) 0}
+.bar{display:flex;gap:14px;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:12px;height:62px;padding:0 18px 0 20px;border-radius:18px;background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--line);font-size:22px;color:var(--fg-2)}
+.search:focus-within{box-shadow:inset 0 0 0 2px var(--blue);color:var(--fg)}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font-size:20px;font-weight:500;color:var(--fg)}
+.search input::placeholder{color:var(--fg-2);opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.hint{font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;background:var(--surface-2);color:var(--fg-2)}
+.clear{width:40px;height:40px;border-radius:50%;display:none;place-items:center;font-size:18px}
+.clear:hover{background:var(--surface-2)}
+.search.has .clear{display:grid}.search.has .hint{display:none}
+.sort{display:flex;padding:4px;height:62px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.sort button{padding:0 16px;border-radius:14px;font-size:15px;font-weight:600;color:var(--fg-2);min-width:44px}
+.sort button[aria-checked=true]{background:var(--surface-2);color:var(--fg)}
+.filters{display:flex;align-items:center;gap:10px;padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px;margin:-2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:600}
+.chip small{font-size:13px;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);box-shadow:none}
+.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.ctl{flex:none;height:44px;padding:0 38px 0 16px;border-radius:999px;border:0;background:var(--surface) no-repeat right 14px center/14px;
+  box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:600;appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a909b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+
+/* results */
+main{padding:18px var(--pad) 140px}
+.count{font-size:15px;font-weight:500;color:var(--fg-2);margin-bottom:16px;font-variant-numeric:tabular-nums}
+.count b{color:var(--fg);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:24px 18px}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:0;border-radius:16px}
+.card .art{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--surface-2);box-shadow:0 1px 0 var(--line);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .fav{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:none;place-items:center;background:rgb(0 0 0/.55);color:#fff;font-size:15px}
+.card .fav .i{fill:currentColor}
+.card.is-fav .fav{display:grid}
+.card .t{font-size:16px;font-weight:600;line-height:1.25;padding:0 2px}
+.card .m{font-size:13.5px;font-weight:500;color:var(--fg-2);padding:0 2px;margin-top:-6px}
+.card:hover .art{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card[aria-expanded=true] .art{outline:3px solid var(--blue);outline-offset:3px}
+.card:focus-visible{outline:0}
+.card:focus-visible .art{outline:3px solid var(--blue);outline-offset:3px}
+.empty{grid-column:1/-1;padding:72px 0;text-align:center}
+.empty h2{font-size:24px;font-weight:700}
+.empty p{margin-top:8px;color:var(--fg-2);font-size:16px}
+.empty button{margin-top:20px;height:48px;padding:0 22px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+
+/* quick look */
+.sheet{position:fixed;z-index:20;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;
+  transition:transform .5s var(--ease),visibility 0s .5s;visibility:hidden}
+.sheet.open{visibility:visible;transition:transform .5s var(--ease)}
+.sheet .grab{display:none}
+.sheet .x{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.5);color:#fff;font-size:20px}
+.ql{overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.ql .hero{aspect-ratio:16/10;background:var(--surface-2)}
+.ql .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.ql .body{padding:22px 26px 0}
+.ql h2{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ql .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14.5px;font-weight:500;color:var(--fg-2)}
+.ql .meta span{display:inline-flex;align-items:center;gap:6px}
+.ql .sum{margin-top:14px;font-size:17px;line-height:1.5}
+.ql .acts{display:flex;gap:10px;margin-top:22px}
+.ql .play{flex:1;height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.ql .play:hover{background:#2658d0}
+.ql .sq{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--surface-2);font-size:21px;text-decoration:none}
+.ql .sq[aria-pressed=true]{color:var(--blue-text)}
+.ql .sq[aria-pressed=true] .i{fill:currentColor}
+.ql h3{margin-top:26px;font-size:15px;font-weight:700}
+.ql ul{list-style:none;padding:0;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ql li{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.4}
+.ql li .i{color:var(--fg-2);flex:none;transform:translateY(3px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:13.5px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--blue-soft);color:var(--blue-text)}
+@media (min-width:1000px) and (orientation:landscape){
+  .sheet{top:0;right:0;bottom:0;width:var(--sheet);transform:translateX(105%);border-left:1px solid var(--line)}
+  .sheet.open{transform:none}
+  body.ql-open main,body.ql-open .head{padding-right:calc(var(--sheet) + var(--pad))}
+}
+@media (max-width:999px),(orientation:portrait){
+  .sheet{left:0;right:0;bottom:0;max-height:82dvh;border-radius:26px 26px 0 0;transform:translateY(105%)}
+  .sheet.open{transform:translateY(var(--drag,0px))}
+  .sheet.dragging{transition:none}
+  .sheet .grab{display:block;position:absolute;top:0;left:0;right:0;height:34px;z-index:3;touch-action:none;cursor:grab}
+  .sheet .grab::after{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:rgb(255 255 255/.85)}
+  .ql .hero{aspect-ratio:21/9}
+  .scrim{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.4);opacity:0;pointer-events:none;transition:opacity .4s}
+  body.ql-open .scrim{opacity:1;pointer-events:auto}
+}
+
+/* control center dock */
+.dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:10;transform:translateX(-50%);display:flex;align-items:center;gap:2px;
+  padding:6px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
+.dock a,.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:72px;height:60px;border-radius:18px;
+  text-decoration:none;font-size:12px;font-weight:600;color:var(--fg-2)}
+.dock .i{font-size:23px}
+.dock a:hover,.dock button:hover{background:var(--surface-2);color:var(--fg)}
+.dock [aria-current],.dock [aria-pressed=true]{color:var(--blue-text);background:var(--blue-soft)}
+.dock [aria-pressed=true] .i{fill:currentColor}
+.dock .sep{width:1px;height:32px;background:var(--line);margin:0 8px}
+.dock time{padding:0 14px 0 6px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:700px){.dock a,.dock button{width:58px}.dock time{display:none}.dock .sep{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="bar">
+    <label class="search">
+      <span class="si"></span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search games">
+      <span class="hint" aria-hidden="true">/</span>
+      <button class="clear" type="button" aria-label="Clear search"></button>
+    </label>
+    <div class="sort" role="radiogroup" aria-label="Sort by">
+      <button type="button" role="radio" data-s="popular" aria-checked="true">Popular</button>
+      <button type="button" role="radio" data-s="newest" aria-checked="false">Newest</button>
+      <button type="button" role="radio" data-s="az" aria-checked="false">A to Z</button>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="chips" role="toolbar" aria-label="Categories"></div>
+    <select class="ctl" aria-label="Controls">
+      <option value="">Any controls</option>
+      <option value="direct-touch">Touch native</option>
+      <option value="dpad-action">D-pad + action</option>
+      <option value="steer-pedals">Steer + pedals</option>
+      <option value="one-button">One button</option>
+      <option value="aim-drag">Aim and drag</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <p class="count" aria-live="polite"></p>
+  <div class="grid"></div>
+</main>
+
+<div class="scrim"></div>
+<aside class="sheet" aria-label="Quick look" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="x" type="button" aria-label="Close quick look"></button>
+  <div class="ql"></div>
+</aside>
+
+<nav class="dock" aria-label="Control center">
+  <a href="1-home.html" data-i="home">Home</a>
+  <a href="#" aria-current="page" data-i="grid">Library</a>
+  <button type="button" class="favs" aria-pressed="false" data-i="heart">Favorites</button>
+  <a href="5-hub.html#trophies" data-i="trophy">Trophies</a>
+  <a href="5-hub.html" data-i="user">Profile</a>
+  <span class="sep"></span>
+  <time></time>
+</nav>
+
+<script src="shared/games.js"></script>
+<script src="shared/kit.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const st = { q: '', cat: '', ctl: '', sort: 'popular', favs: false, open: null };
+$('.si').innerHTML = K.icon('search');
+$('.clear').innerHTML = K.icon('close');
+$('.x').innerHTML = K.icon('close');
+document.querySelectorAll('.dock [data-i]').forEach((el) => el.insertAdjacentHTML('afterbegin', K.icon(el.dataset.i)));
+K.clock($('.dock time'));
+const q = $('#q');
+q.placeholder = `Search ${K.games.length} games`;
+
+const counts = {};
+K.games.forEach((g) => (counts[g.category] = (counts[g.category] || 0) + 1));
+$('.chips').innerHTML = `<button class="chip" type="button" data-c="" aria-pressed="true">All <small>${K.games.length}</small></button>` +
+  K.categories.map((c) => `<button class="chip" type="button" data-c="${c.id}" aria-pressed="false">${c.label} <small>${counts[c.id]}</small></button>`).join('');
+
+const sorters = {
+  popular: (a, b) => (a.popular || 999) - (b.popular || 999) || b.added.localeCompare(a.added) || a.title.localeCompare(b.title),
+  newest: (a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title),
+  az: (a, b) => a.title.localeCompare(b.title),
+};
+function matches(g, words) {
+  const hay = [g.title, K.cat(g.category), g.summary, ...g.tags].join(' ').toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+function results() {
+  const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const favs = K.favs.all();
+  let r = K.games.filter((g) => (!st.cat || g.category === st.cat) && (!st.ctl || g.controls === st.ctl) && (!st.favs || favs.has(g.id)) && matches(g, words));
+  r.sort(sorters[st.sort]);
+  if (words.length) r.sort((a, b) => b.title.toLowerCase().startsWith(words[0]) - a.title.toLowerCase().startsWith(words[0]));
+  return r;
+}
+function render() {
+  const r = results(), favs = K.favs.all();
+  const what = [st.favs && 'favorites', st.cat && K.cat(st.cat), st.ctl && K.controls({ controls: st.ctl })].filter(Boolean).join(', ');
+  $('.count').innerHTML = `<b>${r.length}</b> of ${K.games.length} games${what ? ` in ${what}` : ''}${st.q ? ` matching “${st.q.replace(/</g, '&lt;')}”` : ''}`;
+  $('.grid').innerHTML = r.length ? r.map((g) =>
+    `<button class="card${favs.has(g.id) ? ' is-fav' : ''}" type="button" data-id="${g.id}" aria-expanded="${st.open === g.id}" aria-label="${g.title}, ${K.cat(g.category)}">
+      <span class="art"><img src="${K.art(g)}" alt="" loading="lazy"><span class="fav">${K.icon('heart')}</span></span>
+      <span class="t">${g.title}</span><span class="m">${K.cat(g.category)} · ${K.controls(g)}</span></button>`).join('')
+    : `<div class="empty"><h2>No games match</h2><p>Try a shorter word, or clear the filters.</p><button type="button" class="reset">Clear search and filters</button></div>`;
+}
+
+q.addEventListener('input', () => { st.q = q.value.trim(); $('.search').classList.toggle('has', !!q.value); render(); });
+$('.clear').addEventListener('click', () => { q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); });
+$('.chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  st.cat = b.dataset.c;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
+  render();
+});
+K.row($('.chips'), '.chip');
+$('.ctl').addEventListener('change', (e) => { st.ctl = e.target.value; render(); });
+$('.sort').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.sort = b.dataset.s;
+  document.querySelectorAll('.sort button').forEach((x) => x.setAttribute('aria-checked', x === b));
+  render();
+});
+$('.dock .favs').addEventListener('click', (e) => {
+  st.favs = !st.favs;
+  e.currentTarget.setAttribute('aria-pressed', st.favs);
+  if (st.favs && !K.favs.all().size) K.toast('No favorites yet. Open a game and tap the heart.');
+  render();
+});
+$('.grid').addEventListener('click', (e) => {
+  if (e.target.closest('.reset')) {
+    Object.assign(st, { q: '', cat: '', ctl: '', favs: false }); q.value = ''; $('.ctl').value = '';
+    $('.search').classList.remove('has'); $('.dock .favs').setAttribute('aria-pressed', false);
+    document.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-pressed', i === 0));
+    return render();
+  }
+  const c = e.target.closest('.card'); if (c) open(c.dataset.id);
+});
+K.grid($('.grid'), '.card');
+
+/* quick look: side sheet in landscape, bottom sheet otherwise */
+const sheet = $('.sheet');
+let back = null;
+function open(id) {
+  const g = K.byId(id), fav = K.favs.has(id);
+  back = document.querySelector(`.card[data-id="${id}"]`);
+  st.open = id;
+  document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-expanded', c.dataset.id === id));
+  $('.ql').innerHTML = `<div class="hero"><img src="${K.art(g)}" alt=""></div><div class="body">
+    <h2>${g.title}</h2>
+    <p class="meta"><span>${K.cat(g.category)}</span><span>${K.icon(g.controls === 'direct-touch' ? 'touch' : 'pad')}${K.controls(g)}</span><span>Added ${K.date(g.added)}</span></p>
+    <p class="sum">${g.summary}</p>
+    <div class="acts"><button class="play" type="button">${K.icon('play')}Play</button>
+      <button class="sq fav" type="button" aria-pressed="${fav}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}">${K.icon('heart')}</button>
+      <a class="sq" href="5-hub.html?g=${g.id}" aria-label="Full details">${K.icon('info')}</a></div>
+    <h3>Controls</h3><ul>${K.keys(g).map((k) => `<li>${K.icon('keys')}<span>${k}</span></li>`).join('')}</ul>
+    <h3>Tags</h3><div class="tags">${g.tags.map((t) => `<span>${t}</span>`).join('')}</div></div>`;
+  $('.ql').scrollTop = 0;
+  sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('ql-open');
+  $('.play', sheet).addEventListener('click', () => K.play(g));
+  $('.fav', sheet).addEventListener('click', (e) => {
+    const on = K.favs.toggle(id); e.currentTarget.setAttribute('aria-pressed', on);
+    back && back.classList.toggle('is-fav', on);
+    if (st.favs) render();
+  });
+  $('.play', sheet).focus({ preventScroll: true });
+}
+function close() {
+  if (!st.open) return;
+  st.open = null;
+  sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('ql-open');
+  document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-expanded', false));
+  back && back.isConnected && back.focus({ preventScroll: true });
+}
+$('.x').addEventListener('click', close);
+$('.scrim').addEventListener('click', close);
+let y0 = null;
+const grab = $('.grab');
+grab.addEventListener('pointerdown', (e) => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); sheet.classList.add('dragging'); });
+grab.addEventListener('pointermove', (e) => { if (y0 !== null) sheet.style.setProperty('--drag', Math.max(0, e.clientY - y0) + 'px'); });
+grab.addEventListener('pointerup', (e) => {
+  sheet.classList.remove('dragging'); sheet.style.removeProperty('--drag');
+  if (y0 !== null && e.clientY - y0 > 110) close();
+  y0 = null;
+});
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (st.open) close(); else if (document.activeElement === q && q.value) $('.clear').click(); }
+  if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+  if (e.key === 'ArrowDown' && document.activeElement === q) { e.preventDefault(); const c = $('.card'); c && c.focus(); }
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five concepts · Classroom Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<script>
+  const t = localStorage.getItem('concept-theme');
+  if (t) document.documentElement.dataset.theme = t;
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f3f3f6, #0c0d11);
+    --panel: light-dark(#ffffff, #16171d);
+    --line: light-dark(#dcdde3, #2a2b33);
+    --text: light-dark(#14151a, #f1f2f6);
+    --muted: light-dark(#555865, #a3a6b3);
+    --accent: light-dark(#3a4ee0, #8d9bff);
+    --focus: light-dark(#3a4ee0, #b4bdff);
+  }
+  [data-theme="dark"] { color-scheme: dark; }
+  [data-theme="light"] { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); }
+  body { margin: 0; font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  ::selection { background: var(--accent); color: var(--panel); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+  header { max-width: 1280px; margin: 0 auto; padding: 56px 28px 28px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; letter-spacing: -0.02em; }
+  header p { margin: 0; max-width: 62ch; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+  .bar button, .bar a {
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--text); text-decoration: none;
+    border: 1px solid var(--line); background: var(--panel); padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .bar button span { color: var(--muted); text-transform: capitalize; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 0 28px 72px; display: grid; gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  article { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .shot { position: relative; aspect-ratio: 1366 / 768; overflow: hidden; background: #000; container-type: inline-size; }
+  .shot iframe { position: absolute; inset: 0 auto auto 0; width: 1366px; height: 768px; border: 0;
+    transform-origin: 0 0; transform: scale(var(--s, .28)); pointer-events: none; }
+  .body { padding: 18px 20px 20px; display: grid; gap: 8px; flex: 1; align-content: start; }
+  h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; display: flex; gap: 10px; align-items: baseline; }
+  h2 .n { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .body p { margin: 0; color: var(--muted); }
+  .type { font-size: 14px; color: var(--muted); }
+  .type b { color: var(--text); font-weight: 500; }
+  .open { margin-top: 8px; justify-self: start; font-weight: 600; font-size: 15px; color: var(--accent); text-decoration: none; }
+  .open:hover { text-decoration: underline; text-underline-offset: 3px; }
+  article:has(.open:hover) { border-color: var(--accent); }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 28px 48px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Five directions for the new Classroom Resources</h1>
+  <p>Each page runs on the real catalog of 34 games. Tap or click works everywhere, arrow keys move focus, and every page follows your device theme. Anything marked Sample is placeholder data for features that do not exist yet.</p>
+  <div class="bar">
+    <button type="button" id="theme">Theme: <span></span></button>
+    <a href="../../design/PROPOSALS.md">Stack and feature proposals</a>
+  </div>
+</header>
+<main id="grid"></main>
+<footer>Inside a concept, the bar in the bottom left jumps between pages. Shift+T cycles the theme.</footer>
+<script>
+  const C = [
+    ['1-home', 'Home', 'The PS5 home screen. A row of tiles along the top, one game filling the screen behind it. First tap selects, second tap plays.', 'Albert Sans'],
+    ['2-library', 'Library dock', 'Search first. A dense grid with category chips, a quick-look sheet that slides up on iPad, and a dock along the bottom.', 'Hanken Grotesk'],
+    ['3-explore', 'Explore', 'Like the PlayStation Store. A featured carousel painted in each game\u2019s own color, then shelves for new, touch and keyboard games.', 'Unbounded and Onest'],
+    ['4-ambient', 'Ambient', 'One big carousel in the middle. The whole background shifts to the color of the game in focus.', 'Red Hat Display and Text'],
+    ['5-hub', 'Player hub', 'Profile, level and trophies on the left. On the right, a game page with tabs for trophies, leaderboard, controls and credits.', 'Geologica'],
+  ];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = C.map(([f, name, line, type], i) => `
+    <article>
+      <div class="shot"><iframe src="${f}.html" title="${name} preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+      <div class="body">
+        <h2><span class="n">${i + 1}</span>${name}</h2>
+        <p>${line}</p>
+        <div class="type">Type: <b>${type}</b></div>
+        <a class="open" href="${f}.html">Open ${name}</a>
+      </div>
+    </article>`).join('');
+  const ro = new ResizeObserver((es) => es.forEach((e) => e.target.style.setProperty('--s', e.contentRect.width / 1366)));
+  grid.querySelectorAll('.shot').forEach((s) => ro.observe(s));
+
+  const btn = document.getElementById('theme'), lbl = btn.querySelector('span');
+  const cur = () => document.documentElement.dataset.theme || 'auto';
+  lbl.textContent = cur();
+  btn.addEventListener('click', () => {
+    const next = { auto: 'dark', dark: 'light', light: 'auto' }[cur()];
+    if (next === 'auto') { delete document.documentElement.dataset.theme; localStorage.removeItem('concept-theme'); }
+    else { document.documentElement.dataset.theme = next; localStorage.setItem('concept-theme', next); }
+    lbl.textContent = next;
+    grid.querySelectorAll('iframe').forEach((f) => f.contentWindow && f.contentWindow.location.reload());
+  });
+</script>
+</body>
+</html>

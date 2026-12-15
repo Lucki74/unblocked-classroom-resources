@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concept 4 · Ambient</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --acc{syntax:'<color>';inherits:true;initial-value:#5a6cff}
+:root{
+  color-scheme:light dark;
+  --base:light-dark(#f4f2f6,#08080b);
+  --fg:light-dark(#121117,#f6f5f9);
+  --fg-2:light-dark(color-mix(in oklab,#121117 78%,var(--acc)),color-mix(in oklab,#f6f5f9 80%,var(--acc)));
+  --m1:light-dark(color-mix(in oklab,var(--acc) 48%,#fff),color-mix(in oklab,var(--acc) 62%,#000));
+  --m2:light-dark(color-mix(in oklab,var(--acc) 22%,#fff),color-mix(in oklab,var(--acc) 30%,#000));
+  --m3:light-dark(color-mix(in oklab,var(--acc) 70%,#ffd6e8),color-mix(in oklab,var(--acc) 45%,#1a0830));
+  --chip:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.1));
+  --chip-on:light-dark(#121117,#f6f5f9);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,4vw,60px);
+  font-family:'Red Hat Text',system-ui,sans-serif;
+  color:var(--fg);background:var(--base);caret-color:var(--fg);accent-color:var(--acc);
+  transition:--acc 1.2s var(--ease);
+}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+::selection{background:var(--acc);color:#fff}
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);min-height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
+
+/* ambient field: three soft blobs in the focused game's colour, drifting slowly */
+.field{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--m2)}
+.field i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.field i:nth-child(1){width:70vmax;height:70vmax;left:-20vmax;top:-30vmax;background:var(--m1);animation:drift1 28s ease-in-out infinite alternate}
+.field i:nth-child(2){width:60vmax;height:60vmax;right:-22vmax;bottom:-30vmax;background:var(--m3);animation:drift2 34s ease-in-out infinite alternate}
+.field i:nth-child(3){width:40vmax;height:40vmax;left:30vw;top:40vh;background:var(--m1);opacity:.55;animation:drift3 40s ease-in-out infinite alternate}
+.field::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,light-dark(rgb(244 242 246/.55),rgb(8 8 11/.6)))}
+@keyframes drift1{to{transform:translate(12vw,10vh) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-14vw,-8vh) scale(.92)}}
+@keyframes drift3{to{transform:translate(-18vw,-14vh) scale(1.2)}}
+
+.top{display:flex;align-items:center;gap:20px;padding:max(16px,env(safe-area-inset-top)) var(--pad) 0}
+.mark{font-family:'Red Hat Display';font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:62vw}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:44px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;color:var(--fg-2)}
+.cats button:hover{background:var(--chip)}
+.cats button[aria-pressed=true]{background:var(--chip-on);color:var(--base)}
+.clock{font-family:'Red Hat Display';font-weight:500;font-size:18px;font-variant-numeric:tabular-nums}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--chip)}
+
+/* coverflow-lite: native scroll snap, scale from distance to centre */
+.flow{display:flex;align-items:center;gap:clamp(14px,2vw,28px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:0 calc(50vw - var(--w)/2);--w:min(600px,58vw);outline-offset:-4px;overscroll-behavior-x:contain}
+.flow::-webkit-scrollbar{display:none}
+.it{flex:0 0 var(--w);aspect-ratio:16/10;scroll-snap-align:center;border-radius:28px;overflow:hidden;padding:0;
+  transform:scale(calc(1 - var(--d,1)*.18));opacity:calc(1 - var(--d,1)*.45);
+  box-shadow:0 calc(40px - var(--d,0)*30px) 80px -30px rgb(0 0 0/.55);will-change:transform}
+.it img{width:100%;height:100%;object-fit:cover;display:block}
+.it:focus-visible{outline:0}
+.flow:focus-within .it.on{outline:3px solid var(--fg);outline-offset:6px}
+
+.info{text-align:center;padding:0 var(--pad) max(40px,calc(env(safe-area-inset-bottom) + 28px))}
+.info h1{font-family:'Red Hat Display';font-weight:800;font-size:clamp(36px,4.4vw,64px);letter-spacing:-.035em;line-height:1.02}
+.info .meta{margin-top:10px;font-weight:600;font-size:15px;color:var(--fg-2);display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.info .sum{margin:12px auto 0;max-width:52ch;font-size:18px;line-height:1.45;color:var(--fg-2)}
+.info .acts{display:flex;gap:12px;justify-content:center;margin-top:24px}
+.play{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 32px 0 26px;border-radius:999px;font-family:'Red Hat Display';font-weight:700;font-size:19px;
+  background:var(--fg);color:var(--base);box-shadow:0 14px 34px -10px color-mix(in oklab,var(--acc) 70%,transparent)}
+.circ{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--chip);text-decoration:none}
+.circ[aria-pressed=true] .i{fill:currentColor}
+.count{position:absolute;right:var(--pad);bottom:max(40px,calc(env(safe-area-inset-bottom) + 28px));font-family:'Red Hat Display';font-weight:500;font-size:15px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+
+@media (orientation:portrait){.flow{--w:min(640px,80vw)}.cats{max-width:none}.top{flex-wrap:wrap}.cats{order:3;width:100%}}
+@media (max-height:720px){.flow{--w:min(500px,50vw)}.info .sum{display:none}}
+@media (prefers-reduced-motion:reduce){.field i{animation:none}*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+  <a class="mark" href="#">Classroom Resources</a>
+  <nav class="cats" aria-label="Category"></nav>
+  <a class="ico" href="2-library.html" aria-label="Search games"></a>
+  <time class="clock"></time>
+</header>
+
+<div class="flow" role="listbox" aria-label="Games" tabindex="-1"></div>
+
+<section class="info" aria-live="polite">
+  <h1></h1>
+  <p class="meta"></p>
+  <p class="sum"></p>
+  <div class="acts">
+    <button class="play" type="button"></button>
+    <button class="circ fav" type="button" aria-pressed="false" aria-label="Add to favorites"></button>
+    <a class="circ more" aria-label="Game details"></a>
+  </div>
+</section>
+<p class="count" aria-hidden="true"></p>
+
+<script src="shared/games.js"></script>
+<script src="shared/kit.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const root = document.documentElement;
+$('.top .ico').innerHTML = K.icon('search');
+$('.play').innerHTML = K.icon('play') + 'Play';
+$('.fav').innerHTML = K.icon('heart');
+$('.more').innerHTML = K.icon('info');
+K.clock($('.clock'));
+
+const flow = $('.flow');
+let list = [], cur = -1, cat = '';
+const order = () => K.popular().concat(K.newest().filter((g) => !g.popular));
+
+$('.cats').innerHTML = `<button type="button" data-c="" aria-pressed="true">All</button>` + K.categories.map((c) => `<button type="button" data-c="${c.id}" aria-pressed="false">${c.label}</button>`).join('');
+$('.cats').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  cat = b.dataset.c;
+  document.querySelectorAll('.cats button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  build();
+});
+K.row($('.cats'), 'button');
+
+function build() {
+  list = order().filter((g) => !cat || g.category === cat);
+  flow.innerHTML = list.map((g, i) => `<button class="it" type="button" role="option" aria-selected="false" data-i="${i}" aria-label="${g.title}" tabindex="-1"><img src="${K.art(g)}" alt="" ${i > 4 ? 'loading="lazy"' : ''}></button>`).join('');
+  cur = -1;
+  flow.scrollLeft = 0;
+  requestAnimationFrame(() => { measure(); pick(0); });
+}
+
+/* scale each card by its distance from the centre line */
+let raf = 0;
+function measure() {
+  raf = 0;
+  const mid = flow.getBoundingClientRect().left + flow.clientWidth / 2;
+  let best = 0, bestD = Infinity;
+  [...flow.children].forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const d = Math.min(1, Math.abs(r.left + r.width / 2 - mid) / (r.width * 1.1));
+    el.style.setProperty('--d', d.toFixed(3));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  pick(best);
+}
+flow.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(measure); }, { passive: true });
+addEventListener('resize', measure);
+
+function pick(i) {
+  if (i === cur || !list[i]) return;
+  cur = i;
+  const g = list[i];
+  [...flow.children].forEach((el, j) => { el.classList.toggle('on', j === i); el.setAttribute('aria-selected', j === i); el.tabIndex = j === i ? 0 : -1; });
+  root.style.setProperty('--acc', K.accent(g));
+  $('.info h1').textContent = g.title;
+  $('.meta').innerHTML = `<span>${K.cat(g.category)}</span><span>${K.controls(g)}</span><span>Added ${K.date(g.added)}</span>`;
+  $('.sum').textContent = g.summary;
+  $('.more').href = `5-hub.html?g=${g.id}`;
+  const fav = K.favs.has(g.id);
+  $('.fav').setAttribute('aria-pressed', fav);
+  $('.fav').setAttribute('aria-label', fav ? 'Remove from favorites' : 'Add to favorites');
+  $('.count').textContent = `${i + 1} / ${list.length}`;
+}
+const center = (i) => flow.children[i] && flow.children[i].scrollIntoView({ behavior: K.reduced ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+
+flow.addEventListener('click', (e) => {
+  const b = e.target.closest('.it'); if (!b) return;
+  const i = +b.dataset.i;
+  i === cur ? K.play(list[i]) : center(i);
+});
+flow.addEventListener('keydown', (e) => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (d) { e.preventDefault(); const n = Math.max(0, Math.min(list.length - 1, cur + d)); center(n); flow.children[n].focus({ preventScroll: true }); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); $('.play').focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); $('.cats [aria-pressed=true]').focus(); }
+});
+$('.info').addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') { e.preventDefault(); flow.children[cur].focus({ preventScroll: true }); } });
+$('.cats').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); flow.children[cur].focus({ preventScroll: true }); } });
+$('.play').addEventListener('click', () => K.play(list[cur]));
+$('.fav').addEventListener('click', () => { const on = K.favs.toggle(list[cur].id); $('.fav').setAttribute('aria-pressed', on); });
+/* wheel over the flow scrolls it sideways on laptops with a mouse */
+let wheelLock = 0;
+flow.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault();
+  if (Date.now() < wheelLock || Math.abs(e.deltaY) < 8) return;
+  wheelLock = Date.now() + 380;
+  center(Math.max(0, Math.min(list.length - 1, cur + Math.sign(e.deltaY))));
+}, { passive: false });
+
+build();
+requestAnimationFrame(() => flow.children[0] && flow.children[0].focus({ preventScroll: true }));
+</script>
+</body>
+</html>
