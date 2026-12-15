@@ -1,0 +1,14 @@
+const { chromium } = await import('file:///C:/Users/lrame/AppData/Roaming/npm/node_modules/playwright/index.mjs');
+const b = await chromium.launch({ args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 600 } });
+p.on('pageerror', e => console.log('pageerror', String(e).slice(0,200)));
+await p.goto('http://127.0.0.1:3111/play/moto-x3m', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(15000);
+await p.screenshot({ path: 'public/_diag/moto-1.png' });
+const fr = p.frames().find(f => f.url().includes('/games/moto-x3m/'));
+await p.mouse.click(830, 340); await p.waitForTimeout(6000);
+await p.screenshot({ path: 'public/_diag/moto-2.png' });
+await p.mouse.move(175,490); await p.waitForTimeout(300); await p.mouse.down(); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(6000); await p.screenshot({path:'public/_diag/moto-2b.png'}); await p.keyboard.down('ArrowUp'); await p.keyboard.down('ArrowRight');
+await p.waitForTimeout(2500);
+await p.screenshot({ path: 'public/_diag/moto-3.png' });
+await b.close();

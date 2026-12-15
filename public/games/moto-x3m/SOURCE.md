@@ -11,3 +11,4 @@
 - `adapter.js`: SDK stub from the mirror skeleton, plus pause and resume hooks that call the game's blur and focus handlers.
 - Assets: the game's `assets/` and `motox3m.min.js` are the CDN files. Missing files (Phaser helper libs, atlases, levels, sounds, fonts) were fetched from the same CDN into this folder.
 - Menu banners link out to crazygames.com. They are not blocked.
+- `motox3m.min.js`: `checkDomain` patched to return true. The stock build shows "url-locked" on any host other than localhost or crazygames.com.

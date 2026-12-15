@@ -1,4 +1,5 @@
 /* Moto X3M adapter (Phaser 2 build of the CrazyGames distributor export). Phone-home: the
+   url-lock check is patched in motox3m.min.js (see SOURCE.md); the
    CrazyGames SDK stub below (sdk.crazygames.com is never fetched). Score: none, the game keeps no
    run score. Pause: Phaser 2 pauses itself from window.onblur/onfocus, and its handler reads the
    event type, so the bridge sends a synthetic 'pause' or 'resume' event through them. Touch: the
@@ -8,6 +9,12 @@
   var stub;
   stub = new Proxy(function () { return stub; }, {
     get: function (t, k) {
+      if (k === 'ad') return {
+        requestAd: function (type, cb) {
+          setTimeout(function () { if (cb && cb.adFinished) cb.adFinished(); }, 0);
+        },
+        hasAdblock: function () { return Promise.resolve(false); },
+      };
       if (k === 'then') return function (res) {
         if (typeof res === 'function') res({ v: stub });
         return Promise.resolve();
