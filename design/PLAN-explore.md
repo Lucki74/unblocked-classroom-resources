@@ -30,7 +30,11 @@ git rebase main
 2. Replace Next with Astro at the repo root. Remove `next`, `react`, `react-dom`, `eslint-config-next`, `next.config.ts`, `app/` and `components/` once their content is ported. Keep `@upstash/redis` and `@upstash/ratelimit`.
 3. Keep `public/` as it is: `public/games/*`, `public/bridge/core.js` with each game's `adapter.js`, `public/thumbs`, `public/icons`, `public/static`. Every game runs from these paths today, so they must keep their URLs.
 4. Move `lib/catalog.ts`, `lib/types.ts`, `lib/search.ts`, `lib/scores.ts`, `lib/storage.ts`, `lib/bridge.ts`, `lib/nickname.ts` and `lib/offline.ts` to `src/lib/`. Drop the React hooks from `storage.ts` and keep a small vanilla store with a subscribe function.
-5. Fill in `thumb` for the 15 games that lack it in `catalog.ts`. The image files already exist in `public/thumbs` (19 games have the field, 34 have images). The concept's `design/concepts/shared/games.js` has the full list with colours, so copy the `color` values into the catalog too.
+5. Replace the game art. Many current thumbs are small (around 320x200), blurry or crude, and the owner wants good images for every game. For each game, in this order:
+   1. Find the real official art: the cover, key art, store capsule or icon published by the developer or the game's own page (itch.io page, GitHub repo or README, official site, Steam capsule for commercial titles). Use the largest version available, ideally 1600px wide or more for hero use.
+   2. If no real art exists, take a clean gameplay screenshot of the game itself, running from `public/games/<id>` with Playwright at 1600x1000 or larger. Pick an interesting moment (not a loading screen, black frame or menu with nothing on it) and hide any site UI.
+   3. Never draw, generate or rebuild game art as SVG, and never use AI-generated images, letter tiles or placeholder art for a game. SVG stays allowed for interface icons (search, settings, arrows and so on).
+   Save the originals under `public/art/<id>.<ext>` and record the source URL of each in `docs/art-sources.md`. Generate AVIF and WebP sizes at build time (a card size around 480px wide and a hero size around 1600px), and set `thumb`, `hero` and `color` for every game in the catalog. Pick `color` from the art, starting from the values in `design/concepts/shared/games.js`. Check every image by eye in the screenshot pass, and redo any that look blurry, cropped badly or wrong.
 6. Self-host Unbounded (500 to 700) and Onest (400 to 600) as woff2 subsets with `font-display: swap`. Do not load Google Fonts at runtime, because school filters often block it.
 7. Remove the Next block from `AGENTS.md`, since it no longer applies.
 
@@ -87,3 +91,4 @@ Commit each part on its own.
    If it refuses because `main` moved again or the other agent's uncommitted files would be overwritten, stop and report rather than forcing anything.
 3. Do not push. Report what was built, what was checked, anything left open, and remind the user to check that the Vercel project's framework preset is Astro before the first deploy.
 4. Log the migration decisions to the Obsidian vault.
+5. Any handoff written for whoever adds games next must repeat the art rule from step 1: real official art first, a good gameplay screenshot otherwise, never SVG or generated art for a game.
