@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Search from '../components/Search.astro';
+
+interface Props { title?: string; description?: string; nav?: 'explore' | 'library' | 'profile' | 'settings' | 'none'; bare?: boolean }
+const { title, description = 'Classroom resources and study tools.', nav = 'none', bare = false } = Astro.props;
+const full = title ? `${title} · Classroom Resources` : 'Classroom Resources';
+const links = [
+  { id: 'explore', href: '/', label: 'Explore' },
+  { id: 'library', href: '/category/all', label: 'Library' },
+  { id: 'settings', href: '/settings', label: 'Settings' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- maximum-scale stops a stray two-finger pinch on iPad from zooming a game off screen. -->
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/icons/site.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/onest-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/unbounded-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    try { const t = JSON.parse(localStorage.getItem('ucr:v1') || '{}').settings?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <slot name="head" />
+</head>
+<body>
+  {!bare && (
+    <header class="top">
+      <a class="mark" href="/"><img src="/icons/site.svg" alt="" width="32" height="32" />Classroom Resources</a>
+      <nav class="nav" aria-label="Sections">
+        {links.map((l) => <a href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+      <button class="round" type="button" data-search-open aria-label="Search games" title="Search (/)"><Icon name="search" /></button>
+    </header>
+  )}
+  <slot />
+  {!bare && (
+    <footer class="foot wrap small muted">
+      <a href="/about">Credits and licenses</a>
+    </footer>
+  )}
+  {!bare && <Search />}
+  <script>
+    import { registerSW } from '../lib/offline';
+    registerSW();
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .top { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 28px); padding: max(16px, env(safe-area-inset-top)) var(--pad) 16px; }
+  .mark { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.02em; text-decoration: none; display: flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; }
+  .mark img { width: 32px; height: 32px; }
+  .nav { display: flex; gap: 4px; margin-right: auto; }
+  .nav a { text-decoration: none; font-weight: 500; font-size: 16px; padding: 10px 14px; border-radius: 999px; color: var(--fg-2); min-height: 44px; display: grid; place-items: center; }
+  .nav a[aria-current] { color: var(--fg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .foot { padding-block: 56px 40px; }
+  @media (max-width: 720px) {
+    .mark { font-size: 0; gap: 0; }
+    .nav a { padding: 10px 12px; }
+  }
+</style>

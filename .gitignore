@@ -46,3 +46,8 @@ cloak-*.png
 .vercel
 .env*
 design/shots/
+
+# astro
+/dist/
+/.astro/
+/public/art/gen/

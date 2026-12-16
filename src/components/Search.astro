@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="search" aria-label="Search games">
+  <form method="dialog" class="bar" role="search">
+    <Icon name="search" />
+    <label class="sr" for="q">Search games</label>
+    <input id="q" type="search" placeholder="Search games, tags or categories" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+    <button class="round" type="submit" value="close" aria-label="Close search"><Icon name="close" /></button>
+  </form>
+  <p class="count muted small" role="status" aria-live="polite"></p>
+  <div class="grid results"></div>
+  <button class="pill more" type="button" hidden>Show more</button>
+</dialog>
+
+<style>
+  .search { width: min(1180px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 48px); margin: 24px auto auto; padding: 20px clamp(16px, 3vw, 32px) 32px; border: 0; border-radius: var(--r-big); background: var(--bg); color: var(--fg); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+  .search::backdrop { background: rgb(0 0 0 / .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 20px; position: sticky; top: 0; z-index: 1; }
+  .bar input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; font-size: 18px; outline: none; }
+  .bar:focus-within { box-shadow: inset 0 0 0 2px var(--fg); }
+  .count { margin: 16px 4px 18px; }
+  .more { margin: 28px auto 0; display: flex; }
+  .more[hidden] { display: none; }
+</style>
+
+<script>
+  import { search, type Entry } from '../lib/search';
+  const PAGE = 24;
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.search')!;
+  const input = dlg.querySelector<HTMLInputElement>('#q')!;
+  const out = dlg.querySelector<HTMLElement>('.results')!;
+  const count = dlg.querySelector<HTMLElement>('.count')!;
+  const more = dlg.querySelector<HTMLButtonElement>('.more')!;
+  let index: Entry[] | null = null;
+  let loading: Promise<void> | null = null;
+  let hits: Entry[] = [];
+  let shown = 0;
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const card = (g: Entry) => `<a class="card" href="/game/${g.id}"><span class="art"><picture><source srcset="/art/gen/${g.id}-480.avif" type="image/avif"><img src="/art/gen/${g.id}-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async"></picture></span><span class="t">${esc(g.title)}</span><span class="m">${esc(g.cat)} · ${esc(g.controls)}</span></a>`;
+
+  const load = () => (loading ??= fetch('/search.json').then((r) => r.json()).then((d) => { index = d; }).catch(() => { loading = null; }));
+
+  function page() {
+    out.insertAdjacentHTML('beforeend', hits.slice(shown, shown + PAGE).map(card).join(''));
+    shown = Math.min(hits.length, shown + PAGE);
+    more.hidden = shown >= hits.length;
+  }
+  function run() {
+    if (!index) { count.textContent = 'Loading games…'; return; }
+    hits = search(index, input.value);
+    out.innerHTML = ''; shown = 0; page();
+    const q = input.value.trim();
+    count.textContent = q ? (hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} for “${q}”` : `Nothing matches “${q}”. Try a category like racing or puzzle.`) : `All ${hits.length} games, A to Z`;
+  }
+  input.addEventListener('focus', () => { load()?.then(run); }, { once: false });
+  input.addEventListener('input', run);
+  more.addEventListener('click', page);
+  function open() { if (!dlg.open) { dlg.showModal(); input.focus(); load()?.then(run); } }
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('keydown', (e) => {
+    if (e.key === '/' && !dlg.open && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '')) { e.preventDefault(); open(); }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

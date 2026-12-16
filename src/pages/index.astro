@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Icon from '../components/Icon.astro';
+import { art, byTitle, categoryLabel, CONTROLS, games, newest, paint, ranked, usedCategories } from '../lib/catalog';
+
+const feat = games.filter((g) => g.tier === 'flagship').sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99));
+
+const fresh = newest();
+const day = (iso: string) => new Date(iso + 'T12:00Z').getTime();
+const week = fresh.filter((g) => (day(fresh[0].added) - day(g.added)) / 864e5 < 7);
+const fmt = (iso: string) => new Date(iso + 'T12:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const RAIL = 14;
+const shelves = [
+  { t: 'New this week', d: `${week.length} games added since ${fmt(week[week.length - 1].added)}.`, list: week, all: '/category/all' },
+  { t: 'Made for touch', d: 'Taps and swipes only. Nothing to plug in.', list: ranked().filter((g) => g.controls === 'direct-touch'), all: '/category/all' },
+  { t: 'Better with keys', d: 'D-pad, steering and one-button games that shine on a laptop.', list: byTitle().filter((g) => g.controls !== 'direct-touch'), all: '/category/all' },
+  { t: 'Horror', d: 'Night shifts, cameras and things in the dark.', list: byTitle().filter((g) => g.category === 'horror'), all: '/category/horror' },
+].filter((s) => s.list.length);
+
+const cats = usedCategories().map((c) => {
+  const gs = ranked().filter((g) => g.category === c.id);
+  return { ...c, n: gs.length, top: gs[0] };
+});
+---
+<Base nav="explore">
+  <main>
+    <h1 class="sr">Classroom Resources games</h1>
+    <section class="stage" aria-roledescription="carousel" aria-label="Featured games">
+      <div class="track" tabindex="0" aria-label="Featured games, use arrow keys">
+        {feat.map((g, i) => (
+          <article class="slide" style={paint(g)} data-ink={paint(g).match(/--ink:([^;]+)/)![1]} aria-roledescription="slide" aria-label={`${i + 1} of ${feat.length}: ${g.title}`}>
+            <div class="copy">
+              <h2>{g.title}</h2>
+              <p class="meta">{categoryLabel(g.category)} · {CONTROLS[g.controls]}</p>
+              <p class="sum">{g.summary}</p>
+              <div class="acts">
+                <a class="play" href={`/play/${g.id}`} tabindex={i ? -1 : 0}><Icon name="play" />Play</a>
+                <a class="more" href={`/game/${g.id}`} tabindex={i ? -1 : 0}>Details</a>
+              </div>
+            </div>
+            <div class="frame">
+              <picture>
+                <source srcset={`${art(g.id, 'hero')}.avif`} type="image/avif" />
+                <img src={`${art(g.id, 'hero')}.webp`} alt="" width="1600" height="1000" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} />
+              </picture>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="ctrl">
+        <div class="dots" role="group" aria-label="Choose slide">
+          {feat.map((g, i) => <button type="button" aria-label={g.title} data-i={i} aria-current={i ? undefined : 'true'} />)}
+        </div>
+        <button class="arrow prev" type="button" aria-label="Previous game" disabled><Icon name="left" /></button>
+        <button class="arrow next" type="button" aria-label="Next game"><Icon name="right" /></button>
+      </div>
+    </section>
+
+    {shelves.map((s) => (
+      <section class="shelf">
+        <header>
+          <div><h2>{s.t}</h2><p>{s.d}</p></div>
+          {s.list.length > RAIL && <a href={s.all}>See all {s.list.length}</a>}
+        </header>
+        <div class="rail">{s.list.slice(0, RAIL).map((g) => <Card game={g} />)}</div>
+      </section>
+    ))}
+
+    <section class="shelf">
+      <header><div><h2>Browse by category</h2></div></header>
+      <div class="cats">
+        {cats.map((c) => (
+          <a class="cat" href={`/category/${c.id}`} style={paint(c.top)}>
+            <h3>{c.label}</h3>
+            <span>{c.n} {c.n === 1 ? 'game' : 'games'}</span>
+            <picture>
+              <source srcset={`${art(c.top.id, 'card')}.avif`} type="image/avif" />
+              <img src={`${art(c.top.id, 'card')}.webp`} alt="" width="480" height="300" loading="lazy" />
+            </picture>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .stage { position: relative; margin: 0 var(--pad); border-radius: 32px; overflow: hidden; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { outline-offset: -3px; }
+  .slide {
+    flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(20px, 4vw, 64px);
+    min-height: clamp(440px, 60vh, 600px); padding: clamp(28px, 4.6vw, 64px) clamp(28px, 4.6vw, 64px) 96px; background: var(--c); color: var(--ink);
+  }
+  .slide h2 { font-weight: 700; font-size: clamp(38px, 5.2vw, 76px); line-height: 1; letter-spacing: -.035em; }
+  .meta { margin-top: 16px; font-weight: 600; font-size: 15px; color: var(--ink-2); }
+  .sum { margin-top: 14px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.45; max-width: 34ch; color: var(--ink-2); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .play { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 30px 0 24px; border-radius: 999px; background: var(--ink); color: var(--c); font-weight: 600; font-size: 18px; text-decoration: none; }
+  .more { display: inline-flex; align-items: center; height: 58px; padding: 0 24px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--ink-3); font-weight: 600; font-size: 17px; text-decoration: none; }
+  .slide :focus-visible { outline-color: var(--ink); }
+  .frame { aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); transform: translateY(16px) scale(.97); transition: transform 1s var(--ease), box-shadow 1s var(--ease); background: rgb(0 0 0 / .2); }
+  .slide.on .frame { transform: none; box-shadow: 0 40px 80px -24px rgb(0 0 0 / .55); }
+  .frame img { width: 100%; height: 100%; object-fit: cover; }
+  .ctrl { position: absolute; left: clamp(28px, 4.6vw, 64px); right: clamp(28px, 4.6vw, 64px); bottom: 26px; display: flex; align-items: center; gap: 10px; pointer-events: none; color: var(--ctrl, #fff); }
+  .ctrl > * { pointer-events: auto; }
+  .dots { display: flex; gap: 2px; margin-right: auto; }
+  .dots button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
+  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; background: currentColor; opacity: .35; transition: width .5s var(--ease), opacity .3s; }
+  .dots button[aria-current]::before { width: 30px; opacity: 1; }
+  .arrow { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; box-shadow: inset 0 0 0 2px currentColor; }
+  .arrow:disabled { opacity: .3; cursor: default; }
+  .arrow:focus-visible, .dots button:focus-visible { outline-color: currentColor; }
+
+  .shelf { margin-top: 56px; }
+  .shelf header { display: flex; align-items: end; gap: 16px; padding: 0 var(--pad); margin-bottom: 18px; }
+  .shelf h2 { font-size: clamp(22px, 2.2vw, 28px); }
+  .shelf header p { margin-top: 6px; color: var(--fg-2); font-size: 16px; }
+  .shelf header a { margin-left: auto; flex: none; font-weight: 600; font-size: 15px; padding: 12px 0; }
+  .rail { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); padding: 4px var(--pad) 14px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail :global(.card) { flex: 0 0 clamp(220px, 22vw, 280px); scroll-snap-align: start; }
+
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; padding: 0 var(--pad); }
+  .cat { position: relative; height: 168px; border-radius: 24px; overflow: hidden; background: var(--c); color: var(--ink); text-decoration: none; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px; }
+  .cat h3 { font-size: 22px; position: relative; z-index: 1; }
+  .cat span { font-size: 14px; font-weight: 500; color: var(--ink-2); position: relative; z-index: 1; }
+  .cat img { position: absolute; right: -22px; bottom: -26px; width: 62%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; box-shadow: 0 12px 30px rgb(0 0 0 / .35); transform: rotate(-6deg); transition: transform .5s var(--ease); }
+  @media (hover: hover) { .cat:hover img { transform: rotate(-3deg) translate(-6px, -6px); } }
+
+  @media (max-width: 860px), (orientation: portrait) {
+    .slide { grid-template-columns: 1fr; align-content: start; gap: 24px; }
+    .frame { order: -1; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const track = stage.querySelector<HTMLElement>('.track')!;
+  const slides = [...track.querySelectorAll<HTMLElement>('.slide')];
+  const dots = [...stage.querySelectorAll<HTMLButtonElement>('.dots button')];
+  const prev = stage.querySelector<HTMLButtonElement>('.prev')!;
+  const next = stage.querySelector<HTMLButtonElement>('.next')!;
+  const ctrl = stage.querySelector<HTMLElement>('.ctrl')!;
+  let at = 0;
+
+  function mark(i: number) {
+    at = i;
+    slides.forEach((s, j) => {
+      s.classList.toggle('on', j === i);
+      s.querySelectorAll<HTMLElement>('.play,.more').forEach((b) => (b.tabIndex = j === i ? 0 : -1));
+    });
+    dots.forEach((d, j) => d.toggleAttribute('aria-current', j === i));
+    ctrl.style.setProperty('--ctrl', slides[i].dataset.ink!);
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  }
+  // scrollTo on the track, not scrollIntoView: that also scrolls the page on iPad Safari.
+  const go = (i: number) => {
+    const n = (i + slides.length) % slides.length;
+    track.scrollTo({ left: slides[n].offsetLeft, behavior: reduced.matches ? 'auto' : 'smooth' });
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && mark(slides.indexOf(e.target as HTMLElement))), { root: track, threshold: 0.6 });
+  slides.forEach((s) => io.observe(s));
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.i!)));
+  track.addEventListener('keydown', (e) => {
+    if (e.target !== track) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(at + 1, slides.length - 1)); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(at - 1, 0)); }
+    if (e.key === 'Enter') slides[at].querySelector<HTMLAnchorElement>('.play')!.click();
+  });
+  mark(0);
+
+  // Autoplay: every 7 s, paused while pointer or focus is inside, when the tab is hidden, and never with reduced motion.
+  let hold = false;
+  stage.addEventListener('pointerenter', () => (hold = true));
+  stage.addEventListener('pointerleave', () => (hold = false));
+  stage.addEventListener('focusin', () => (hold = true));
+  stage.addEventListener('focusout', () => (hold = false));
+  // A swipe means the reader took over: autoplay stops for good.
+  let touched = false;
+  track.addEventListener('touchstart', () => (touched = true), { passive: true });
+  setInterval(() => { if (!hold && !touched && !reduced.matches && !document.hidden) go(at + 1); }, 7000);
+
+  // Arrow keys move focus along a shelf.
+  document.querySelectorAll<HTMLElement>('.rail').forEach((rail) => rail.addEventListener('keydown', (e) => {
+    const items = [...rail.querySelectorAll<HTMLElement>('.card')];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (n == null || n < 0 || n >= items.length) return;
+    e.preventDefault();
+    items[n].focus({ preventScroll: true });
+    items[n].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+  }));
+</script>

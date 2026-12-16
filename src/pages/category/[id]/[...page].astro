@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { byTitle, ranked, usedCategories } from '../../../lib/catalog';
+
+export const getStaticPaths = (({ paginate }) => {
+  const lists = [
+    { id: 'all', label: 'All games', blurb: 'Every game in the library, A to Z.', list: byTitle() },
+    ...usedCategories().map((c) => ({ id: c.id, label: c.label, blurb: '', list: ranked().filter((g) => g.category === c.id) })),
+  ];
+  return lists.flatMap(({ list, ...cat }) => paginate(list, { params: { id: cat.id }, props: { cat }, pageSize: 24 }));
+}) satisfies GetStaticPaths;
+
+const { page, cat } = Astro.props;
+const others = usedCategories();
+---
+<Base title={cat.label} nav={cat.id === 'all' ? 'library' : 'none'}>
+  <main class="wrap">
+    <header class="page-head">
+      <h1>{cat.label}</h1>
+      <p>{cat.blurb || `${page.total} ${page.total === 1 ? 'game' : 'games'}, most played first.`}{page.lastPage > 1 && ` Page ${page.currentPage} of ${page.lastPage}.`}</p>
+    </header>
+    <nav class="chips" aria-label="Categories">
+      <a href="/category/all" aria-current={cat.id === 'all' ? 'page' : undefined}>All</a>
+      {others.map((c) => <a href={`/category/${c.id}`} aria-current={c.id === cat.id ? 'page' : undefined}>{c.label}</a>)}
+    </nav>
+    <div class="grid">{page.data.map((g, i) => <Card game={g} eager={i < 8} />)}</div>
+    {page.lastPage > 1 && (
+      <nav class="pager" aria-label="Pages">
+        {page.url.prev ? <a class="pill" href={page.url.prev}>Previous</a> : <span />}
+        <span class="muted">Page {page.currentPage} of {page.lastPage}</span>
+        {page.url.next ? <a class="pill" href={page.url.next}>Next</a> : <span />}
+      </nav>
+    )}
+  </main>
+</Base>
+
+<style>
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+  .chips a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 500; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .chips a[aria-current] { background: var(--fg); color: var(--bg); box-shadow: none; }
+  .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; gap: 12px; }
+</style>

@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Settings" nav="settings">
+  <main class="wrap narrow">
+    <header class="page-head"><h1>Settings</h1></header>
+
+    <section class="row">
+      <div><h2>Theme</h2><p class="muted small">System follows your device.</p></div>
+      <div class="seg" role="group" aria-label="Theme" data-set="theme">
+        <button type="button" data-v="system">System</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button>
+      </div>
+    </section>
+
+    <section class="row">
+      <div><h2>Touch controls</h2><p class="muted small">On-screen buttons for games that need keys. Auto shows them on touch screens.</p></div>
+      <div class="seg" role="group" aria-label="Touch controls" data-set="touch">
+        <button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button>
+      </div>
+    </section>
+
+    <section class="row">
+      <div><h2>Sound</h2><p class="muted small">Games start muted when this is off.</p></div>
+      <div class="seg" role="group" aria-label="Sound" data-set="muted">
+        <button type="button" data-v="false">On</button><button type="button" data-v="true">Muted</button>
+      </div>
+    </section>
+
+    <section class="row" id="nick">
+      <div>
+        <h2><label for="nick-input">Nickname</label></h2>
+        <p class="muted small">Shown on leaderboards. Leave it empty to keep your scores on this device only.</p>
+        <p class="warn small" role="alert" data-nick-error hidden>That name can't be used. Try another.</p>
+      </div>
+      <input id="nick-input" class="field" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pick a name" />
+    </section>
+
+    <section class="row">
+      <div>
+        <h2>Saved game data</h2>
+        <p class="muted small" data-usage>Measuring…</p>
+        <p class="warn small" role="status" data-full hidden>Storage is nearly full. Clearing game data frees it; your scores and favourites stay.</p>
+      </div>
+      <button type="button" class="pill" data-clear>Clear game data</button>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .row > div:first-child { flex: 1 1 280px; display: grid; gap: 6px; }
+  h2 { font-size: 19px; }
+  .warn { color: var(--danger); font-weight: 600; }
+  .field { min-height: 48px; width: min(100%, 260px); padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font: inherit; font-size: 17px; }
+  .field:focus-visible { box-shadow: inset 0 0 0 2px var(--fg); outline: none; }
+</style>
+
+<script>
+  import { applyTheme, clearGameData, read, setNickname, setSettings, subscribe } from '../lib/storage';
+  import { flush } from '../lib/scores';
+
+  subscribe((s) => {
+    const cur: Record<string, string> = { theme: s.settings.theme, touch: s.settings.touch, muted: String(s.settings.muted) };
+    document.querySelectorAll<HTMLElement>('[data-set]').forEach((g) =>
+      g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cur[g.dataset.set!]))));
+    applyTheme(s.settings.theme);
+  });
+  document.querySelectorAll<HTMLElement>('[data-set]').forEach((g) =>
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      const v = b.dataset.v!;
+      const key = g.dataset.set!;
+      if (key === 'muted') setSettings({ muted: v === 'true' });
+      else if (key === 'touch') setSettings({ touch: v as 'auto' | 'on' | 'off' });
+      else setSettings({ theme: v as 'system' | 'light' | 'dark' });
+    }));
+
+  const input = document.querySelector<HTMLInputElement>('#nick-input')!;
+  const err = document.querySelector<HTMLElement>('[data-nick-error]')!;
+  input.value = read().nickname ?? '';
+  const save = () => {
+    const ok = setNickname(input.value);
+    err.hidden = ok;
+    if (ok) void flush();
+  };
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); input.blur(); } });
+
+  const WARN = 4 * 1024 * 1024;
+  const measure = () => {
+    let n = 0;
+    for (const k of Object.keys(localStorage)) n += (k.length + (localStorage.getItem(k)?.length ?? 0)) * 2;
+    document.querySelector('[data-usage]')!.textContent = `Games have saved ${(n / 1024 / 1024).toFixed(1)} MB on this device.`;
+    document.querySelector<HTMLElement>('[data-full]')!.hidden = n < WARN;
+  };
+  measure();
+  document.querySelector('[data-clear]')!.addEventListener('click', () => {
+    if (!confirm('Clear what the games saved, including games in progress? Scores, favourites and settings stay.')) return;
+    clearGameData();
+    measure();
+  });
+</script>

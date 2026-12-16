@@ -1,0 +1,287 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { games } from '../../lib/catalog';
+
+export const getStaticPaths = (() => games.map((g) => ({ params: { id: g.id }, props: { game: g } }))) satisfies GetStaticPaths;
+const { game: g } = Astro.props;
+const data = JSON.stringify({ id: g.id, entry: g.entry, controls: g.controls, score: g.score ?? null }).replace(/</g, '\\u003c');
+const p = g.controls;
+---
+<Base title={`Play ${g.title}`} description={g.summary} bare>
+  <div class="wrap-play" data-play>
+    <div class="toolbar" role="toolbar" aria-label="Game controls">
+      <a class="back" href={`/game/${g.id}`}><Icon name="left" />Back</a>
+      <h1 class="title">{g.title}</h1>
+      {g.score && <span class="stat" data-best>No best yet</span>}
+      {g.score && <span class="stat" data-rank hidden></span>}
+      {g.score && <a class="stat" href="/settings#nick" data-join hidden>Join the leaderboard</a>}
+      <div class="btns">
+        <button type="button" class="round" aria-label="Restart" title="Restart" data-restart><Icon name="restart" /></button>
+        <button type="button" class="round" aria-label="Mute" title="Mute" aria-pressed="false" data-mute><span class="on"><Icon name="volume" /></span><span class="off"><Icon name="mute" /></span></button>
+        <button type="button" class="round fav" aria-label="Favourite" title="Favourite" aria-pressed="false" data-fav><Icon name="heart" /></button>
+        <button type="button" class="round" aria-label="Fill the tab" title="Fill the tab" aria-pressed="false" data-theater><Icon name="expand" /></button>
+        {p !== 'direct-touch' && (
+          <div class="seg" role="group" aria-label="Touch controls" data-touchseg>
+            <button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button>
+          </div>
+        )}
+        <button type="button" class="round" aria-label="Help" title="Help" aria-expanded="false" data-help><Icon name="help" /></button>
+      </div>
+    </div>
+    <div class="help" hidden data-helpbox>
+      <p><strong>Keys:</strong> {g.keys}</p>
+      <p class="small muted">Restart reloads the game. Your best score is saved on this device.</p>
+    </div>
+    <div class="stage" data-stage>
+      <iframe class="frame" title={g.title} allow="fullscreen; autoplay; gamepad"></iframe>
+      <button type="button" class="round fs-exit" aria-label="Exit fill-the-tab" title="Exit" data-exit hidden><Icon name="close" /></button>
+    </div>
+    {p !== 'direct-touch' && (
+      <div class="touch" data-touch hidden>
+        {p === 'dpad-action' && (<>
+          <div class="dpad">
+            <button type="button" class="pad up" data-k="up" aria-label="Up"><Icon name="up" /></button>
+            <button type="button" class="pad left" data-k="left" aria-label="Left"><Icon name="left" /></button>
+            <button type="button" class="pad right" data-k="right" aria-label="Right"><Icon name="right" /></button>
+            <button type="button" class="pad down" data-k="down" aria-label="Down"><Icon name="down" /></button>
+          </div>
+          <div class="actions">
+            <button type="button" class="pad a" data-k="z">A</button>
+            <button type="button" class="pad b" data-k="space">B</button>
+          </div>
+        </>)}
+        {p === 'steer-pedals' && (<>
+          <div class="actions">
+            <button type="button" class="pad" data-k="left" aria-label="Steer left"><Icon name="left" /></button>
+            <button type="button" class="pad" data-k="right" aria-label="Steer right"><Icon name="right" /></button>
+          </div>
+          <div class="actions">
+            <button type="button" class="pad" data-k="down">Brake</button>
+            <button type="button" class="pad" data-k="up">Gas</button>
+          </div>
+        </>)}
+        {p === 'one-button' && <div class="actions mid"><button type="button" class="pad wide" data-k="space">Tap</button></div>}
+        {p === 'aim-drag' && (<>
+          <div class="aim" data-aim>Drag to aim</div>
+          <div class="actions"><button type="button" class="pad" data-k="space">Fire</button></div>
+        </>)}
+      </div>
+    )}
+    <p class="legend">{g.keys}</p>
+  </div>
+  <script type="application/json" id="game-data" set:html={data} />
+</Base>
+
+<style>
+  .wrap-play { display: flex; flex-direction: column; min-height: 100dvh; padding: 8px var(--pad) 20px; background: var(--bg); }
+  .wrap-play.full { position: fixed; inset: 0; z-index: 50; padding: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 16px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 12px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; text-decoration: none; }
+  .title { font-size: clamp(24px, 3vw, 36px); flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+  .stat { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; padding: 12px 16px; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat :global(b) { font-family: var(--display); }
+  .btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-mute] .off, [data-mute][aria-pressed='true'] .on { display: none; }
+  [data-mute][aria-pressed='true'] .off { display: contents; }
+  .fav[aria-pressed='true'] :global(path) { fill: currentColor; }
+  .help { background: var(--surface); border-radius: var(--r); padding: 14px 20px; margin-bottom: 16px; }
+  .help p { margin: 4px 0; }
+  .stage { position: relative; flex: 1; min-height: min(72dvh, 720px); background: #000; border-radius: var(--r-big); overflow: hidden; touch-action: none; overscroll-behavior: contain; }
+  .full .stage { min-height: 0; border-radius: 0; }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .fs-exit { position: absolute; top: 12px; right: 12px; z-index: 5; }
+  .legend { margin: 14px 0 0; font-size: 15px; font-weight: 500; color: var(--fg-2); }
+  .full .toolbar, .full .help, .full .legend { display: none; }
+
+  .touch { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin: 22px 0 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .touch[hidden] { display: none; }
+  .pad { min-width: 64px; min-height: 64px; padding: 0 16px; border-radius: 20px; background: var(--surface-2); color: var(--fg); display: inline-grid; place-items: center; font-weight: 700; font-size: 1rem; touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .12s var(--ease); }
+  .pad.held { transform: scale(.93); background: var(--fg); color: var(--bg); }
+  .dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 4px; }
+  .up { grid-area: 1 / 2; } .left { grid-area: 2 / 1; } .right { grid-area: 2 / 3; } .down { grid-area: 3 / 2; }
+  .actions { display: flex; gap: 14px; align-items: center; }
+  .actions.mid { margin-inline: auto; }
+  .a, .b { width: 84px; height: 84px; border-radius: 50%; font-family: var(--display); font-size: 28px; }
+  .a { background: #ff6a4d; color: #1a0e0b; }
+  .b { background: #ffc93c; color: #1d1708; }
+  .wide { min-width: 200px; border-radius: 999px; }
+  .aim { flex: 1; min-height: 120px; display: grid; place-items: center; background: var(--surface-2); border-radius: var(--r); color: var(--fg-2); font-weight: 600; touch-action: none; }
+</style>
+
+<script>
+  import { KEYS, listen, send } from '../../lib/bridge';
+  import { addPlaytime, pushRecent, read, recordBest, setSettings, subscribe, toggleFavorite } from '../../lib/storage';
+  import { flush, refreshRank, submitScore } from '../../lib/scores';
+
+  type K = keyof typeof KEYS;
+  const game = JSON.parse(document.getElementById('game-data')!.textContent!) as {
+    id: string; entry: string; controls: string;
+    score: { unit: string; higherIsBetter: boolean; minRunMs: number } | null;
+  };
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
+  const wrap = $('[data-play]')!;
+  const stage = $('[data-stage]')!;
+  let frame = $<HTMLIFrameElement>('.frame')!;
+  let started = Date.now();
+  let theater = false;
+
+  /** Navigate the frame without adding a joint-session-history entry (keeps Back working). */
+  const goFrame = (el: HTMLIFrameElement, url: string) => {
+    try { el.contentWindow!.location.replace(url); } catch { el.src = url; }
+  };
+
+  pushRecent(game.id);
+  if (game.score) flush().then(() => refreshRank(game.id));
+
+  listen(() => frame, (m) => {
+    if (m.type === 'ready') {
+      started = Date.now();
+      send(frame, { type: 'mute', value: read().settings.muted });
+    } else if (m.type === 'score' && game.score) {
+      const runMs = Date.now() - started;
+      if (runMs < game.score.minRunMs) return;
+      recordBest(game.id, m.value, game.score.higherIsBetter);
+      if (Number.isSafeInteger(m.value)) submitScore(game.id, m.value, runMs);
+      started = Date.now();
+    }
+  });
+
+  // Wait a beat so the page paints and stays clickable before the game takes the main thread.
+  const onLoad = () => { frame.focus(); hookEscape(); };
+  frame.addEventListener('load', onLoad);
+  setTimeout(() => { frame.src = game.entry; }, 120);
+
+  // Leaving through bfcache: blank the game so audio and WebGL stop; reload it on return.
+  addEventListener('pagehide', () => goFrame(frame, 'about:blank'));
+  addEventListener('pageshow', (e) => { if (e.persisted) goFrame(frame, game.entry); });
+
+  $('[data-restart]')!.addEventListener('click', () => {
+    const next = frame.cloneNode(false) as HTMLIFrameElement;
+    next.removeAttribute('src');
+    next.addEventListener('load', onLoad);
+    frame.replaceWith(next);
+    frame = next;
+    started = Date.now();
+    setTimeout(() => { frame.src = game.entry; }, 60);
+  });
+
+  // Store-driven bits of the toolbar.
+  const mute = $('[data-mute]')!, fav = $('[data-fav]')!, touchBox = $('[data-touch]');
+  const coarse = matchMedia('(pointer: coarse)');
+  let lastMuted: boolean | null = null;
+  const paint = () => {
+    const s = read();
+    if (s.settings.muted !== lastMuted) { lastMuted = s.settings.muted; send(frame, { type: 'mute', value: lastMuted }); }
+    mute.setAttribute('aria-pressed', String(s.settings.muted));
+    mute.title = s.settings.muted ? 'Unmute' : 'Mute';
+    fav.setAttribute('aria-pressed', String(s.favorites.includes(game.id)));
+    document.querySelectorAll<HTMLButtonElement>('[data-touchseg] button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === s.settings.touch)));
+    if (touchBox) touchBox.hidden = !(s.settings.touch === 'on' || (s.settings.touch === 'auto' && coarse.matches));
+    if (game.score) {
+      const best = s.best[game.id], rank = s.ranks[game.id];
+      $('[data-best]')!.innerHTML = best != null ? `Personal best <b>${best.toLocaleString('en-US')}</b> ${game.score.unit}` : 'No best yet';
+      const r = $('[data-rank]')!, j = $('[data-join]')!;
+      r.hidden = !rank; if (rank) r.innerHTML = `Global rank <b>#${rank.toLocaleString('en-US')}</b>`;
+      j.hidden = !!rank || !!s.nickname;
+    }
+  };
+  subscribe(paint);
+  coarse.addEventListener('change', paint);
+  mute.addEventListener('click', () => setSettings({ muted: !read().settings.muted }));
+  fav.addEventListener('click', () => toggleFavorite(game.id));
+  document.querySelectorAll<HTMLButtonElement>('[data-touchseg] button').forEach((b) =>
+    b.addEventListener('click', () => setSettings({ touch: b.dataset.v as 'auto' | 'on' | 'off' })));
+
+  const helpBtn = $('[data-help]')!, helpBox = $('[data-helpbox]')!;
+  helpBtn.addEventListener('click', () => {
+    helpBox.hidden = !helpBox.hidden;
+    helpBtn.setAttribute('aria-expanded', String(!helpBox.hidden));
+  });
+
+  // Safari can leave the iframe unfocused after a tap, so keys land on this page. Forward them.
+  const fwd = (down: boolean) => (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Escape' || e.key === 'Tab') return;
+    if (document.activeElement !== document.body) return;
+    if (down) { frame.focus(); frame.contentWindow?.focus(); }
+    send(frame, { type: 'key', key: e.key, code: e.code, keyCode: e.keyCode, down });
+    if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+  };
+  addEventListener('keydown', fwd(true));
+  addEventListener('keyup', fwd(false));
+
+  // Pause in the background, and count play time only while the tab is visible.
+  let visibleSince = document.hidden ? 0 : Date.now();
+  const tally = () => { if (visibleSince) { addPlaytime(game.id, Date.now() - visibleSince); visibleSince = document.hidden ? 0 : Date.now(); } };
+  document.addEventListener('visibilitychange', () => {
+    send(frame, { type: document.hidden ? 'pause' : 'resume' });
+    if (document.hidden) tally(); else visibleSince = Date.now();
+  });
+  setInterval(tally, 30000);
+  addEventListener('pagehide', tally);
+
+  // iPad: block pinch zoom over the game so it can't slide off-screen.
+  const stop = (e: Event) => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, stop));
+  wrap.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  const refocus = () => frame.focus();
+  addEventListener('resize', refocus);
+  addEventListener('orientationchange', refocus);
+
+  // Fill the tab: fixed stage, not the Fullscreen API. Escape (also inside the game) or the exit pill leaves.
+  const theaterBtn = $('[data-theater]')!, exitBtn = $<HTMLButtonElement>('[data-exit]')!;
+  let gameDoc: Document | null = null;
+  const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape' && theater) setTheater(false); };
+  function hookEscape() {
+    gameDoc?.removeEventListener('keydown', onEsc);
+    try { gameDoc = frame.contentDocument; gameDoc?.addEventListener('keydown', onEsc); } catch { gameDoc = null; }
+  }
+  addEventListener('keydown', onEsc);
+  function setTheater(on: boolean) {
+    theater = on;
+    wrap.classList.toggle('full', on);
+    theaterBtn.setAttribute('aria-pressed', String(on));
+    exitBtn.hidden = !on;
+    document.body.style.overflow = on ? 'hidden' : '';
+    if (on) frame.focus(); else theaterBtn.focus();
+  }
+  theaterBtn.addEventListener('click', () => setTheater(!theater));
+  exitBtn.addEventListener('click', () => setTheater(false));
+
+  // On-screen pads: pointer capture so a finger sliding off still releases the key.
+  const press = (k: K, down: boolean) => send(frame, { type: 'key', ...KEYS[k], down });
+  document.querySelectorAll<HTMLButtonElement>('.pad').forEach((pad) => {
+    const k = pad.dataset.k as K;
+    let held = false;
+    const set = (down: boolean) => { if (held === down) return; held = down; pad.classList.toggle('held', down); press(k, down); };
+    pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); set(true); });
+    pad.addEventListener('pointerup', () => set(false));
+    pad.addEventListener('pointercancel', () => set(false));
+    pad.addEventListener('lostpointercapture', () => set(false));
+    pad.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  const aim = $('[data-aim]');
+  if (aim) {
+    let origin: { x: number; y: number } | null = null;
+    let held = new Set<K>();
+    const apply = (want: Set<K>) => {
+      held.forEach((k) => !want.has(k) && press(k, false));
+      want.forEach((k) => !held.has(k) && press(k, true));
+      held = want;
+    };
+    aim.addEventListener('pointerdown', (e) => { aim.setPointerCapture(e.pointerId); origin = { x: e.clientX, y: e.clientY }; });
+    aim.addEventListener('pointermove', (e) => {
+      if (!origin) return;
+      const dx = e.clientX - origin.x, dy = e.clientY - origin.y, want = new Set<K>();
+      if (dx < -16) want.add('left'); if (dx > 16) want.add('right');
+      if (dy < -16) want.add('up'); if (dy > 16) want.add('down');
+      apply(want);
+    });
+    const end = () => { origin = null; apply(new Set()); };
+    aim.addEventListener('pointerup', end);
+    aim.addEventListener('pointercancel', end);
+    aim.addEventListener('lostpointercapture', end);
+  }
+  void stage;
+</script>

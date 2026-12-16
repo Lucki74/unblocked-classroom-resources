@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { byTitle } from '../lib/catalog';
+const list = byTitle();
+---
+<Base title="Credits" description="Who made each game, and under which license.">
+  <main class="wrap narrow">
+    <header class="page-head">
+      <h1>Credits</h1>
+      <p class="muted">Every game here was made by people. Each one is credited below with its license.</p>
+    </header>
+    <ul class="credits">
+      {list.map((g) => (
+        <li>
+          <a class="name" href={`/game/${g.id}`}>{g.title}</a> by {g.source.authors.join(', ')}
+          <span class="small muted">{g.source.license} · <a href={g.source.url} rel="noopener">{/GPL/.test(g.source.license) ? 'Source code' : 'Original'}</a></span>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+<style>
+  .credits { list-style: none; padding: 0; display: grid; gap: 10px; margin-bottom: 64px; }
+  .credits li { display: grid; gap: 4px; padding: 16px 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r); }
+  .name { font-weight: 600; }
+</style>

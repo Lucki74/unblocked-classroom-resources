@@ -1,0 +1,17 @@
+---
+import type { Game } from '../lib/types';
+import { art, categoryLabel, CONTROLS } from '../lib/catalog';
+interface Props { game: Game; eager?: boolean }
+const { game: g, eager = false } = Astro.props;
+const src = art(g.id, 'card');
+---
+<a class="card" href={`/game/${g.id}`} data-id={g.id}>
+  <span class="art">
+    <picture>
+      <source srcset={`${src}.avif`} type="image/avif" />
+      <img src={`${src}.webp`} alt="" width="480" height="300" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </picture>
+  </span>
+  <span class="t">{g.title}</span>
+  <span class="m">{categoryLabel(g.category)} · {CONTROLS[g.controls]}</span>
+</a>
