@@ -648,6 +648,28 @@ export const games: Game[] = [
     score: { unit: 'level', higherIsBetter: true, max: 40, minRunMs: 10000 },
     ram: 'medium',
   },
+  {
+    id: 'ball-and-wall',
+    title: 'Ball and Wall',
+    color: '#2f6fb0',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-16',
+    summary: 'Arkanoid-style brick breaker in space. Steer the paddle, keep the ball alive and clear 50 rounds.',
+    tags: ['brick-breaker', 'arcade', 'arkanoid'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/budnix/ball-and-wall',
+      license: 'MIT',
+      authors: ['Krzysztof Budnik'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/ball-and-wall/index.html',
+    controls: 'aim-drag',
+    keys: 'Mouse or finger moves the paddle · click or tap to launch the ball',
+    score: { unit: 'pts', higherIsBetter: true, max: 50000, minRunMs: 10000 },
+    ram: 'medium',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
