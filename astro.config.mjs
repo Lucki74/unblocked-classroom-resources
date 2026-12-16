@@ -15,9 +15,16 @@ const assetProxy = {
       if (!rule) return next();
       const upstream = await fetch(path.replace(rule[0], rule[1]));
       res.statusCode = upstream.status;
-      for (const h of ['content-type', 'content-encoding', 'cache-control']) {
+      for (const h of ['content-type', 'cache-control']) {
         const v = upstream.headers.get(h);
         if (v) res.setHeader(h, v);
+      }
+      // Pre-gzipped Unity builds need the headers scripts/vercel-headers.mjs adds in production.
+      if (path.endsWith('.gz')) {
+        res.setHeader('content-encoding', 'gzip');
+        if (path.endsWith('.wasm.gz')) res.setHeader('content-type', 'application/wasm');
+        else if (path.endsWith('.js.gz')) res.setHeader('content-type', 'text/javascript');
+        else res.setHeader('content-type', 'application/octet-stream');
       }
       res.end(Buffer.from(await upstream.arrayBuffer()));
     });
