@@ -9,7 +9,7 @@ export default function GameCard({ game, best, compact }: { game: Game; best?: n
     <Link href={`/play/${game.id}`} className={s.card} prefetch={compact ? false : undefined}>
       <div className={`${s.field} ${s[game.tint ?? 'sky']}`}>
         {game.thumb ? (
-          <img src={game.thumb} alt="" width={112} height={112} loading="lazy" decoding="async" />
+          <img src={game.thumb} alt="" width={640} height={440} loading="lazy" decoding="async" />
         ) : (
           <span className={s.initial} aria-hidden>{game.title.slice(0, 1)}</span>
         )}

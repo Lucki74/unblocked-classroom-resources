@@ -341,6 +341,7 @@ export const games: Game[] = [
     keys: 'Arrows drive, Space drifts · touch: analog stick and two pedal buttons',
     ram: 'medium',
     tint: 'coral',
+    thumb: '/thumbs/micro-racer.webp',
   },
   {
     id: 'pinball',
@@ -363,6 +364,7 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 1000000, minRunMs: 15000 },
     ram: 'medium',
     tint: 'sun',
+    thumb: '/thumbs/pinball.webp',
   },
   {
     id: 'harvest-the-demons',
@@ -385,6 +387,7 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 10000, minRunMs: 15000 },
     ram: 'medium',
     tint: 'ink',
+    thumb: '/thumbs/harvest-the-demons.webp',
   },
   {
     id: 'moto-x3m',
@@ -406,6 +409,7 @@ export const games: Game[] = [
     keys: 'Up accelerates · Down brakes · Left and Right lean · touch: hold the game area to accelerate',
     ram: 'medium',
     tint: 'coral',
+    thumb: '/thumbs/moto-x3m.webp',
   },
   {
     id: 'q1k3',
@@ -427,6 +431,7 @@ export const games: Game[] = [
     keys: 'WASD move · mouse look · left click fires · touch: left half moves, right half looks, tap fires',
     ram: 'medium',
     tint: 'ink',
+    thumb: '/thumbs/q1k3.webp',
   },
   {
     id: 'polybranch',
@@ -449,6 +454,7 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 5000, minRunMs: 10000 },
     ram: 'light',
     tint: 'sky',
+    thumb: '/thumbs/polybranch.webp',
   },
   {
     id: 'sandboxels',
@@ -470,6 +476,7 @@ export const games: Game[] = [
     keys: 'Mouse or touch: pick an element, then draw · Space pauses · [ ] resize brush',
     ram: 'medium',
     tint: 'teal',
+    thumb: '/thumbs/sandboxels.webp',
   },
   {
     id: 'tippycoco',
@@ -491,6 +498,7 @@ export const games: Game[] = [
     keys: 'A/D move · W or Space jump · S dash · Q/E shrink and grow · touch: on-screen buttons',
     ram: 'light',
     tint: 'teal',
+    thumb: '/thumbs/tippycoco.webp',
   },
   {
     id: 'fnaf-tribute',
@@ -512,6 +520,7 @@ export const games: Game[] = [
     keys: 'Mouse or tap to use the cameras, doors and lights',
     ram: 'medium',
     tint: 'coral',
+    thumb: '/thumbs/fnaf-tribute.webp',
   },
   {
     id: 'head-soccer',
@@ -533,6 +542,7 @@ export const games: Game[] = [
     keys: 'A/D move · W jump · Space kick · touch: left and right thirds move, middle tap jumps, second finger kicks',
     ram: 'medium',
     tint: 'sky',
+    thumb: '/thumbs/head-soccer.webp',
   },
   {
     id: 'fnaf2',
@@ -553,7 +563,7 @@ export const games: Game[] = [
     controls: 'direct-touch',
     keys: 'Mouse or tap to use the cameras, doors and lights',
     ram: 'heavy',
-    thumb: '/thumbs/fnaf2.png',
+    thumb: '/thumbs/fnaf2.webp',
     tint: 'coral',
   },
   {
@@ -575,7 +585,7 @@ export const games: Game[] = [
     controls: 'direct-touch',
     keys: 'Mouse or tap. Enter to continue. Turn your volume up, the game relies on sound cues.',
     ram: 'heavy',
-    thumb: '/thumbs/fnaf3.png',
+    thumb: '/thumbs/fnaf3.webp',
     tint: 'coral',
   },
   {
@@ -597,7 +607,7 @@ export const games: Game[] = [
     controls: 'direct-touch',
     keys: 'Mouse or tap. Enter to continue. Turn your volume up, the game relies on sound cues.',
     ram: 'heavy',
-    thumb: '/thumbs/fnaf4.png',
+    thumb: '/thumbs/fnaf4.webp',
     tint: 'coral',
   },
   {
@@ -619,7 +629,7 @@ export const games: Game[] = [
     controls: 'direct-touch',
     keys: 'Mouse or tap to play',
     ram: 'heavy',
-    thumb: '/thumbs/fnaf-world.png',
+    thumb: '/thumbs/fnaf-world.webp',
     tint: 'coral',
   },
   {
@@ -641,7 +651,7 @@ export const games: Game[] = [
     controls: 'direct-touch',
     keys: 'Mouse or tap to play',
     ram: 'heavy',
-    thumb: '/thumbs/fnaf-ucn.png',
+    thumb: '/thumbs/fnaf-ucn.webp',
     tint: 'coral',
   },
 ];
