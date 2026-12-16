@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/art.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/vercel-headers.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },
