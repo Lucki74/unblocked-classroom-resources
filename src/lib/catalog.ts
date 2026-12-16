@@ -629,7 +629,7 @@ export const games: Game[] = [
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
-/** Art for a game: originals live in public/art/<id>.*, scripts/art.mjs writes the sizes. */
+/** Art for a game: originals live in ucr-assets-3/art/<id>.*, scripts/art.mjs writes the sizes there. */
 export const art = (id: string, size: 'card' | 'hero') => `/art/gen/${id}-${size === 'card' ? 480 : 1600}`;
 
 /** Readable text colour on a solid accent background. */

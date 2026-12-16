@@ -1,10 +1,13 @@
-// Writes card (480px) and hero (1600px) AVIF and WebP sizes of every original in public/art/.
-// Runs before dev and build; skips files that are already up to date.
+// Writes card (480px) and hero (1600px) AVIF and WebP sizes of every original in <root>/art/.
+// Run it in a clone of the ucr-assets-3 repo: node scripts/art.mjs <path-to-ucr-assets-3>.
+// Skips files that are already up to date.
 import { readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
 import sharp from 'sharp';
 
-const SRC = 'public/art/';
-const OUT = 'public/art/gen/';
+const ROOT = process.argv[2];
+if (!ROOT) throw new Error('usage: node scripts/art.mjs <path-to-ucr-assets-3>');
+const SRC = `${ROOT}/art/`;
+const OUT = `${ROOT}/art/gen/`;
 const SIZES = { 480: { avif: 55, webp: 78 }, 1600: { avif: 60, webp: 82 } };
 mkdirSync(OUT, { recursive: true });
 

@@ -4,9 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/art.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/art.mjs",
     "build": "astro build",
     "postbuild": "node scripts/vercel-headers.mjs",
     "preview": "astro preview",

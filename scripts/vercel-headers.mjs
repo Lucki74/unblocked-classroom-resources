@@ -2,6 +2,7 @@
 // headers some Unity builds need are added to .vercel/output/config.json here, ahead of the
 // filesystem handle. Add a line when a new game needs one.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { proxyRules } from './assets.mjs';
 
 const wasm = { 'Content-Type': 'application/wasm' };
 const gz = { 'Content-Encoding': 'gzip' };
@@ -21,5 +22,8 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const routes = Object.entries(HEADERS).map(([path, headers]) => ({ src: `^${esc(path)}$`, headers, continue: true }));
 const at = config.routes.findIndex((r) => r.handle === 'filesystem');
 config.routes.splice(at, 0, ...routes);
+// Files missing from the deploy fall through to the asset repos, proxied so they stay same-origin.
+const proxies = proxyRules().map(([src, dest]) => ({ src, dest }));
+config.routes.splice(at + routes.length + 1, 0, ...proxies);
 writeFileSync(file, JSON.stringify(config, null, 2));
-console.log(`vercel-headers: added ${routes.length} header routes`);
+console.log(`vercel-headers: added ${routes.length} header routes and ${proxies.length} asset proxies`);

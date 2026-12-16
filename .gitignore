@@ -50,4 +50,6 @@ design/shots/
 # astro
 /dist/
 /.astro/
-/public/art/gen/
+/public/games/
+/public/art/
+/public/thumbs/
