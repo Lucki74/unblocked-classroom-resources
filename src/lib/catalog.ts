@@ -692,6 +692,28 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 200000, minRunMs: 10000 },
     ram: 'light',
   },
+  {
+    id: '2048',
+    title: '2048',
+    color: '#edc22e',
+    category: 'puzzle',
+    tier: 'core',
+    added: '2026-12-16',
+    summary: 'Slide tiles and merge matching numbers to reach 2048. Keep going past it if you can.',
+    tags: ['2048', 'numbers', 'merge', 'casual'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/gabrielecirulli/2048',
+      license: 'MIT',
+      authors: ['Gabriele Cirulli'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/2048/index.html',
+    controls: 'aim-drag',
+    keys: 'Arrow keys slide the tiles · touch: swipe',
+    score: { unit: 'pts', higherIsBetter: true, max: 3932156, minRunMs: 8000 },
+    ram: 'light',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
