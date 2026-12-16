@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Classroom Resources
 
-## Getting Started
+A games site built with Astro and deployed on Vercel. Every game is self-hosted under `public/games/`, and pages are static except for two small API routes.
 
-First, run the development server:
+## Run it
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # writes .vercel/output
+npm run check    # astro check
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run dev` and `npm run build` first run `scripts/art.mjs`, which turns each `public/art/<id>.webp` into AVIF and WebP at 480 and 1600 px in `public/art/gen/` (not committed).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/lib/catalog.ts` lists every game: id, title, category, controls, license, source and a `color` used to paint its page.
+- `public/games/<id>/` holds the game files. The play page loads `/games/<id>/index.html` in an iframe.
+- `public/art/<id>.webp` is the card and hero image. Use official art when the game has it, otherwise a real gameplay screenshot. See `docs/art-sources.md`.
+- `src/pages/game/[id].astro` is the detail page and `src/pages/play/[id].astro` is the player. Detail pages sit at `/game/<id>` because the Vercel adapter writes `/games/<id>/index.html`, which would overwrite the game itself.
+- `public/bridge/core.js` is the postMessage bridge between the player and a game (key, mute, pause, resume, restart in; ready and score out).
+- `src/pages/api/scores.ts` and `src/pages/api/profile.ts` run on demand. They need `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or the `KV_REST_API_*` pair). Without them the leaderboard and recovery codes switch off and everything else still works.
+- `public/sw.js` is the service worker. Bump `VERSION` when the precache list changes.
 
-## Learn More
+Player progress is kept in `localStorage` under `ucr:v1`. A recovery code copies it to Redis so it can be loaded on another device.
 
-To learn more about Next.js, take a look at the following resources:
+## Adding a game
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Put the files in `public/games/<id>/` with an `index.html` entry.
+2. Add an entry to `src/lib/catalog.ts`.
+3. Add `public/art/<id>.webp` and note where it came from in `docs/art-sources.md`.
+4. Run `npm run build`, then `node design/tools/play-check.mjs <id>` against `npm run preview` or the dev server to open it through the player.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `node design/tools/shoot.mjs <paths> [base]` screenshots pages in Chromium and WebKit at iPad sizes and reports overflow and page errors.
+- `node design/tools/play-check.mjs <ids> [base] [chromium|webkit]` opens games through the player and tests keys, mute, fill-the-tab and Back.
