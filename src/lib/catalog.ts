@@ -670,6 +670,28 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 50000, minRunMs: 10000 },
     ram: 'medium',
   },
+  {
+    id: 'asteroids',
+    title: 'Asteroids',
+    color: '#8a8f98',
+    category: 'retro',
+    tier: 'core',
+    added: '2026-12-16',
+    summary: 'Vector-style Asteroids. Rotate, thrust and shoot rocks and saucers, and stay alive as the field fills up.',
+    tags: ['asteroids', 'arcade', 'vector', 'space'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/dmcinnes/HTML5-Asteroids',
+      license: 'MIT',
+      authors: ['Doug McInnes'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/asteroids/index.html',
+    controls: 'dpad-action',
+    keys: 'Left/Right rotate · Up thrust · Space fire · P pause · touch: on-screen buttons',
+    score: { unit: 'pts', higherIsBetter: true, max: 200000, minRunMs: 10000 },
+    ram: 'light',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));

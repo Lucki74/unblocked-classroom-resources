@@ -16,3 +16,4 @@ Add a line per game when its art changes: id, where the image came from, and its
 |----|--------|---------|
 | astray | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an Unlicense game |
 | ball-and-wall | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
+| asteroids | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
