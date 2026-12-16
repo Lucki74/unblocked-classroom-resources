@@ -626,6 +626,28 @@ export const games: Game[] = [
     keys: 'Mouse or tap to play',
     ram: 'heavy',
   },
+  {
+    id: 'astray',
+    title: 'Astray',
+    color: '#c2603c',
+    category: 'puzzle',
+    tier: 'core',
+    added: '2026-12-16',
+    summary: 'Roll a ball through a 3D brick maze in the dark. Each level adds a bigger maze to escape.',
+    tags: ['maze', '3d', 'physics', 'js13k'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/wwwtyro/Astray',
+      license: 'Unlicense',
+      authors: ['Rye Terrell'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/astray/index.html',
+    controls: 'aim-drag',
+    keys: 'Arrow keys or H J K L roll the ball · touch: drag',
+    score: { unit: 'level', higherIsBetter: true, max: 40, minRunMs: 10000 },
+    ram: 'medium',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
