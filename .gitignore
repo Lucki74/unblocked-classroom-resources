@@ -50,6 +50,7 @@ design/shots/
 # astro
 /dist/
 /.astro/
-/public/games/
+/public/games/*
+!/public/games/pinwheel-pier/
 /public/art/
 /public/thumbs/
