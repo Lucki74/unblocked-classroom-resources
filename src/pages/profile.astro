@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { games } from '../lib/catalog';
+const meta = Object.fromEntries(games.map((g) => [g.id, { t: g.title, score: g.score ?? null }]));
+const data = JSON.stringify(meta).replace(/</g, '\\u003c');
+---
+<Base title="Profile" nav="profile">
+  <main class="wrap narrow">
+    <header class="page-head">
+      <h1 data-name>Your profile</h1>
+      <p class="muted">Progress is saved on this device. A recovery code keeps a copy online so you can pick it up somewhere else.</p>
+    </header>
+
+    <dl class="totals">
+      <div><dt>Time played</dt><dd data-total>0 min</dd></div>
+      <div><dt>Games played</dt><dd data-games>0</dd></div>
+      <div><dt>Trophies</dt><dd data-count>0</dd></div>
+    </dl>
+
+    <section class="block">
+      <h2>Recovery code</h2>
+      <div data-has hidden>
+        <p class="code" data-code></p>
+        <p class="muted small">Write this down. Anyone with it can load your progress. <span data-synced></span></p>
+        <button type="button" class="pill" data-sync>Save online now</button>
+      </div>
+      <div data-none>
+        <p class="muted small">No code yet. Make one to keep a copy of your progress online.</p>
+        <button type="button" class="pill solid" data-make>Make a recovery code</button>
+      </div>
+      <form class="restore" data-restore>
+        <label for="code-in">Have a code from another device?</label>
+        <div class="line">
+          <input id="code-in" class="field" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" />
+          <button class="pill" type="submit">Load it</button>
+        </div>
+        <p class="small" role="status" data-msg></p>
+      </form>
+    </section>
+
+    <section class="block">
+      <h2>Trophies</h2>
+      <p class="muted small" data-empty>Play something and trophies show up here.</p>
+      <ul class="games" data-list></ul>
+    </section>
+  </main>
+  <script type="application/json" id="meta" set:html={data} />
+</Base>
+
+<style>
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 40px; }
+  .totals div { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r); padding: 18px 20px; }
+  .totals dt { color: var(--fg-2); font-size: 14px; }
+  .totals dd { font-family: var(--display); font-weight: 600; font-size: 26px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .block { border-top: 1px solid var(--line); padding: 28px 0; display: grid; gap: 14px; }
+  h2 { font-size: 20px; }
+  .code { font-family: var(--display); font-size: clamp(24px, 4vw, 34px); letter-spacing: .06em; margin-bottom: 6px; }
+  .restore { display: grid; gap: 8px; margin-top: 12px; }
+  .restore label { font-weight: 600; }
+  .line { display: flex; flex-wrap: wrap; gap: 10px; }
+  .field { min-height: 48px; width: min(100%, 260px); padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font: inherit; font-size: 17px; text-transform: uppercase; }
+  .field:focus-visible { box-shadow: inset 0 0 0 2px var(--fg); outline: none; }
+  .games { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .games :global(li) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r); padding: 16px 20px; display: grid; gap: 8px; }
+  .games :global(.head) { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .games :global(.head a) { font-weight: 600; }
+  .games :global(.chips) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .games :global(.chips span) { padding: 6px 12px; border-radius: 999px; font-size: 14px; background: var(--surface-2); color: var(--fg-2); }
+  .games :global(.chips span.got) { background: var(--fg); color: var(--bg); }
+</style>
+
+<script>
+  import { read, subscribe, update } from '../lib/storage';
+  import { newCode, restore, sync } from '../lib/profile';
+  import { trophiesFor } from '../lib/trophies';
+
+  type Meta = Record<string, { t: string; score: { higherIsBetter: boolean } | null }>;
+  const meta = JSON.parse(document.getElementById('meta')!.textContent!) as Meta;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const fmt = (ms: number) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+
+  subscribe((s) => {
+    $('[data-name]').textContent = s.nickname ? s.nickname : 'Your profile';
+    const ids = Object.keys(meta).filter((id) => s.playtime[id] || s.best[id] != null);
+    ids.sort((a, b) => (s.playtime[b] ?? 0) - (s.playtime[a] ?? 0));
+    $('[data-total]').textContent = fmt(Object.values(s.playtime).reduce((a, b) => a + b, 0));
+    $('[data-games]').textContent = String(ids.length);
+    let count = 0;
+    $('[data-list]').innerHTML = ids.map((id) => {
+      const ts = trophiesFor({ id, score: meta[id].score as never }, s);
+      count += ts.filter((t) => t.got).length;
+      return `<li><div class="head"><a href="/game/${id}">${esc(meta[id].t)}</a><span class="muted small">${fmt(s.playtime[id] ?? 0)}</span></div>
+        <div class="chips">${ts.map((t) => `<span class="${t.got ? 'got' : ''}" title="${t.how}">${t.got ? '✓ ' : ''}${t.name}</span>`).join('')}</div></li>`;
+    }).join('');
+    $('[data-count]').textContent = String(count);
+    $('[data-empty]').hidden = ids.length > 0;
+    $('[data-has]').hidden = !s.profile;
+    $('[data-none]').hidden = !!s.profile;
+    if (s.profile) {
+      $('[data-code]').textContent = s.profile.code;
+      $('[data-synced]').textContent = s.profile.syncedAt ? `Last saved ${new Date(s.profile.syncedAt).toLocaleString()}.` : 'Not saved online yet.';
+    }
+  });
+
+  const msg = $('[data-msg]');
+  $('[data-make]').addEventListener('click', async () => {
+    update((s) => ({ ...s, profile: { code: newCode() } }));
+    if (!(await sync(true))) msg.textContent = 'Code made. It will save online once the site can reach its store.';
+  });
+  $('[data-sync]').addEventListener('click', async () => {
+    msg.textContent = (await sync(true)) ? 'Saved.' : 'Could not save right now. Try again later.';
+  });
+  $<HTMLFormElement>('[data-restore]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $<HTMLInputElement>('#code-in').value;
+    if (read().profile && !confirm('Load that code? Your progress here is kept and merged with it.')) return;
+    const lower = Object.keys(meta).filter((id) => meta[id].score && !meta[id].score!.higherIsBetter);
+    const err = await restore(code, lower);
+    msg.textContent = err ?? 'Loaded. Your progress from that code is merged in.';
+  });
+  void sync();
+</script>
