@@ -1,9 +1,11 @@
 // @ts-check
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import { proxyRules } from './scripts/assets.mjs';
 
 // In dev, /games, /art and /thumbs come from the asset repos, as the Vercel routes do in production.
+/** @type {[RegExp, string][]} */
 const rules = proxyRules().map(([src, dest]) => [new RegExp(src), dest]);
 /** @type {import('vite').Plugin} */
 const assetProxy = {
@@ -13,6 +15,8 @@ const assetProxy = {
       const path = (req.url ?? '').split('?')[0];
       const rule = rules.find(([re]) => re.test(path));
       if (!rule) return next();
+      // A copy under public/ wins, so a game can be tested locally before it is pushed.
+      if (existsSync(`public${path}`)) return next();
       const upstream = await fetch(path.replace(rule[0], rule[1]));
       res.statusCode = upstream.status;
       for (const h of ['content-type', 'cache-control']) {

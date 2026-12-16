@@ -19,3 +19,4 @@ Add a line per game when its art changes: id, where the image came from, and its
 | asteroids | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
 | 2048 | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
 | duck-hunt | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
+| fnaf-tribute | Fresh 1280x760 capture of the office at 12 AM from the Clickteam HTML5 build, taken in headless Chromium. Replaced the old Phaser port's shot. | Own capture of a fan-exported commercial title |

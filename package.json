@@ -22,6 +22,7 @@
     "@fontsource/unbounded": "*",
     "@types/node": "^24.19.5",
     "sharp": "*",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^69.2.0"
   }
 }

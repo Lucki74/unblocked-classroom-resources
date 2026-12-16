@@ -1,5 +1,133 @@
-# Compaction Snapshot: 2026-12-11T21:07:32Z
+# Compaction Snapshot: 2026-12-16T12:13:45Z
 ## Git Status
-Not a git repository.
+ M .claude/state/active-state.md
+ M package-lock.json
+ M package.json
+?? PROMPT-archers.md
+?? PROMPT-archers2.md
+?? PROMPT-batch1.md
+?? PROMPT-batch2.md
+?? PROMPT-batch3.md
+?? PROMPT-batch4.md
+?? PROMPT-batch4b.md
+?? PROMPT-continue-astro.md
+?? PROMPT-continue.md
+?? PROMPT-fix1.md
+?? PROMPT-fix1b.md
+?? PROMPT-fix2.md
+?? PROMPT-fix3a.md
+?? PROMPT-fix3c.md
+?? PROMPT-fixbatch.md
+?? PROMPT-freeze.md
+?? PROMPT-resume-draggy.md
+?? PROMPT-slop.md
+?? PROMPT-slopfix.md
+?? PROMPT-thumbs.md
+?? cg-index.html
+?? claude-batch1.log
+?? claude-batch2.log
+?? claude-batch3.log
+?? claude-batch4.log
+?? claude-batch4b.log
+?? claude-fix1.log
+?? claude-fix1b.log
+?? claude-fix2.log
+?? claude-fix3a.log
+?? claude-fix3c.log
+?? claude-freeze.log
+?? claude-slop.log
+?? claude-slopfix.log
+?? claude-thumbs.log
+?? gd-data.unityweb
+?? gd-framework.js.unityweb
+?? gd-game.html
+?? gd-loader.js
+?? gd-src.html
+?? gd-wasm.unityweb
+?? nul
+?? public/_diag/
+?? scripts/back-measure.mjs
+?? scripts/backtest.mjs
+?? scripts/backtest2.mjs
+?? scripts/baw-probe.mjs
+?? scripts/baw-shot.mjs
+?? scripts/diag-ra.mjs
+?? scripts/diag-ra2.mjs
+?? scripts/diag-sr.mjs
+?? scripts/diag.mjs
+?? scripts/diag2.mjs
+?? scripts/fix3c-check.mjs
+?? scripts/fixtest.mjs
+?? scripts/fnaf.mjs
+?? scripts/fnaf2.mjs
+?? scripts/fnaf3.mjs
+?? scripts/freeze-check.mjs
+?? scripts/freeze-measure.mjs
+?? scripts/gdtest.mjs
+?? scripts/gdtest2.mjs
+?? scripts/gdtest3.mjs
+?? scripts/gdtest4.mjs
+?? scripts/hist-len.mjs
+?? scripts/hist-trace.mjs
+?? scripts/lt-detail.mjs
+?? scripts/q1k.mjs
+?? scripts/q1k2.mjs
+?? scripts/q1k3.mjs
+?? scripts/q1k4.mjs
+?? scripts/q1k5.mjs
+?? scripts/q1k6.mjs
+?? scripts/q1k7.mjs
+?? scripts/q1k8.mjs
+?? scripts/resume-draggy.ps1
+?? scripts/retry4.mjs
+?? scripts/shot-x.mjs
+?? scripts/slopfix-check.mjs
+?? scripts/smoke-moto.mjs
+?? scripts/srdiag.mjs
+?? scripts/srdiag2.mjs
+?? scripts/srdiag3.mjs
+?? scripts/srdiag4.mjs
+?? scripts/srdiag5.mjs
+?? scripts/srdiag6.mjs
+?? scripts/srdiag7.mjs
+?? scripts/srdiag8.mjs
+?? scripts/srdiag9.mjs
+?? scripts/srdiagA.mjs
+?? scripts/srdiagB.mjs
+?? scripts/srdiagC.mjs
+?? scripts/srdiagD.mjs
+?? scripts/srdiagE.mjs
+?? scripts/srdiagF.mjs
+?? scripts/srdiagG.mjs
+?? scripts/srdiagH.mjs
+?? scripts/srdiagI.mjs
+?? scripts/srdiagJ.mjs
+?? scripts/srdiagK.mjs
+?? scripts/srdiagL.mjs
+?? scripts/srdiagM.mjs
+?? scripts/srdiagN.mjs
+?? scripts/srdiagO.mjs
+?? scripts/srdiagP.mjs
+?? scripts/srdiagQ.mjs
+?? scripts/srdiagR.mjs
+?? scripts/srdiagS.mjs
+?? scripts/srdiagT.mjs
+?? scripts/srdiagU.mjs
+?? scripts/srdiagW.mjs
+?? scripts/static3400.mjs
+?? scripts/sw-load.mjs
+?? scripts/tc-check.mjs
+?? scripts/thumbs-diag.mjs
+?? scripts/thumbs-real.mjs
+?? scripts/thumbs-sheet.mjs
+?? scripts/thumbs-snow.mjs
+?? scripts/thumbs-verify.mjs
+?? scripts/thumbs-verify2.mjs
+?? scripts/thumbs-verify3.mjs
+?? scripts/view-shot.mjs
+?? scripts/webp-decode.mjs
 ## Uncommitted Diff Stat
-N/A
+ .claude/state/active-state.md |  135 +-
+ package-lock.json             | 6149 +++++++++++++++++++++++++++++++++++------
+ package.json                  |    3 +-
+ 3 files changed, 5505 insertions(+), 782 deletions(-)
