@@ -108,8 +108,8 @@ const cats = usedCategories().map((c) => {
   .ctrl > * { pointer-events: auto; }
   .dots { display: flex; gap: 2px; margin-right: auto; }
   .dots button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
-  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; background: currentColor; opacity: .35; transition: width .5s var(--ease), opacity .3s; }
-  .dots button[aria-current]::before { width: 30px; opacity: 1; }
+  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; background: currentColor; opacity: .35; transition: transform .5s var(--ease), opacity .3s; }
+  .dots button[aria-current]::before { transform: scaleX(3); opacity: 1; }
   .arrow { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; box-shadow: inset 0 0 0 2px currentColor; }
   .arrow:disabled { opacity: .3; cursor: default; }
   .arrow:focus-visible, .dots button:focus-visible { outline-color: currentColor; }

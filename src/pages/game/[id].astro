@@ -97,7 +97,7 @@ const sourceLabel = g.source.kind === 'open-source' ? 'Source code' : 'Original'
   .keys li { padding: 8px 14px; border-radius: 12px; background: var(--surface-2); font-weight: 500; font-size: 15px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; }
   .stats dt { font-size: 14px; color: var(--fg-2); }
-  .stats dd { font-family: var(--display); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .stats dd { font-family: var(--display); font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .rows { padding: 0; list-style: none; display: grid; gap: 2px; counter-reset: r; }
   .rows :global(li) { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   .rows :global(li[data-n])::before { counter-increment: r; content: counter(r); width: 2ch; color: var(--fg-2); font-weight: 600; }
