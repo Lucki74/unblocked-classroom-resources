@@ -1,5 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "public", "design", "node_modules"]
+  "exclude": ["dist", "public", "design", "node_modules", "gd-loader.js", "gd-game.html", "gd-src.html", "gd-data.unityweb", "gd-framework.js.unityweb", "gd-wasm.unityweb", "cg-index.html", "nul", ".work"]
 }
