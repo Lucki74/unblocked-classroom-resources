@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Search from '../components/Search.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props { title?: string; description?: string; nav?: 'explore' | 'library' | 'profile' | 'settings' | 'none'; bare?: boolean }
 const { title, description = 'Classroom resources and study tools.', nav = 'none', bare = false } = Astro.props;
@@ -33,6 +34,7 @@ const links = [
     try { const t = JSON.parse(localStorage.getItem('ucr:v1') || '{}').settings?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
   </script>
   <slot name="head" />
+  <Analytics />
 </head>
 <body>
   {!bare && (
