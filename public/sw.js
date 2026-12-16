@@ -1,10 +1,11 @@
 // Hand-written service worker. Bump VERSION to drop every cache, game copies included.
 // v3: navigations went stale-while-revalidate (instant paint, background refresh — school
 // Wi-Fi is slow and flaky), and the version bump clears caches filled during the v2 era.
-const VERSION = 'v4';
+// v5: the site moved to Astro; hashed assets live under /_astro/ and art under /art/.
+const VERSION = 'v5';
 const SHELL = `shell-${VERSION}`;
 const GAME = (id) => `game-${id}`;
-const PRECACHE = ['/', '/offline', '/about', '/settings', '/bridge/core.js', '/manifest.webmanifest', '/favicon.ico', '/icons/cloak-favicon.svg'];
+const PRECACHE = ['/', '/offline', '/about', '/settings', '/bridge/core.js', '/manifest.webmanifest', '/icons/site.svg', '/favicon-32.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -60,7 +61,7 @@ self.addEventListener('fetch', (e) => {
 
   const game = url.pathname.match(/^\/games\/([^/]+)\//);
   if (game) return e.respondWith(cacheFirst(e, req, GAME(game[1])));
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/thumbs/')) {
+  if (/^\/(_astro|art|fonts|thumbs)\//.test(url.pathname) || url.pathname === '/search.json') {
     return e.respondWith(cacheFirst(e, req, SHELL));
   }
   if (req.mode === 'navigate' || url.pathname === '/bridge/core.js') {
