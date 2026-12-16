@@ -51,6 +51,12 @@ const sourceLabel = g.source.kind === 'open-source' ? 'Source code' : 'Original'
         {g.score && <p class="muted small" data-join hidden><a href="/settings#nick">Pick a nickname</a> to put your scores on the leaderboard.</p>}
       </section>
 
+      <section class="panel" data-trophies={JSON.stringify({ id: g.id, score: g.score ?? null })}>
+        <h2><Icon name="trophy" /> Trophies</h2>
+        <ul class="troph"></ul>
+        <p class="muted small"><a href="/profile">All your trophies</a></p>
+      </section>
+
       {g.score && (
         <section class="panel board" data-board={g.id}>
           <h2><Icon name="trophy" /> Leaderboard</h2>
@@ -102,6 +108,13 @@ const sourceLabel = g.source.kind === 'open-source' ? 'Source code' : 'Original'
   .rows :global(li) { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   .rows :global(li[data-n])::before { counter-increment: r; content: counter(r); width: 2ch; color: var(--fg-2); font-weight: 600; }
   .rows :global(b) { margin-left: auto; font-weight: 600; }
+  .troph { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .troph :global(li) { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); }
+  .troph :global(li:not(.got)) { color: var(--fg-2); }
+  .troph :global(li.got) { background: var(--c); color: var(--ink); }
+  .troph :global(b) { display: block; font-weight: 600; }
+  .troph :global(small) { font-size: 14px; }
+  .troph :global(.tick) { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px currentColor; font-size: 14px; font-weight: 700; }
   .shelf { margin-top: 56px; }
   .shelf h2 { font-size: clamp(22px, 2.2vw, 28px); margin-bottom: 18px; }
   @media (max-width: 860px), (orientation: portrait) {
@@ -113,6 +126,9 @@ const sourceLabel = g.source.kind === 'open-source' ? 'Source code' : 'Original'
 <script>
   import { subscribe, toggleFavorite } from '../../lib/storage';
   import { flush, refreshRank } from '../../lib/scores';
+  import { trophiesFor } from '../../lib/trophies';
+  import { sync } from '../../lib/profile';
+  void sync();
 
   const you = document.querySelector<HTMLElement>('#you')!;
   const id = you.dataset.id!;
@@ -136,6 +152,10 @@ const sourceLabel = g.source.kind === 'open-source' ? 'Source code' : 'Original'
     if (s.playtime[id]) set('[data-time]', fmtTime(s.playtime[id]));
     const join = you.querySelector<HTMLElement>('[data-join]');
     if (join) join.hidden = !!s.nickname;
+    const tBox = document.querySelector<HTMLElement>('[data-trophies]')!;
+    tBox.querySelector('ul')!.innerHTML = trophiesFor(JSON.parse(tBox.dataset.trophies!), s)
+      .map((t) => `<li class="${t.got ? 'got' : ''}"><span class="tick" aria-hidden="true">${t.got ? '✓' : ''}</span><span><b>${t.name}</b><small>${t.how}${t.got ? '' : ' (not yet)'}</small></span></li>`)
+      .join('');
   });
 
   const board = document.querySelector<HTMLElement>('[data-board]');

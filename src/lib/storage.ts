@@ -8,6 +8,10 @@ export type Store = {
   settings: { touch: 'auto' | 'on' | 'off'; muted: boolean; theme: 'system' | 'light' | 'dark' };
   /** Milliseconds played per game, counted while the play tab is visible. */
   playtime: Record<string, number>;
+  /** Local dates (YYYY-MM-DD) each game was played on, newest last, at most 60. */
+  days: Record<string, string[]>;
+  /** Cloud profile: the recovery code is the only key to it. */
+  profile?: { code: string; syncedAt?: number };
   nickname?: string;
   pendingScores: { id: string; score: number; runMs: number; at: number }[];
   ranks: Record<string, number>;
@@ -20,6 +24,7 @@ const empty: Store = {
   recents: [],
   settings: { touch: 'auto', muted: false, theme: 'system' },
   playtime: {},
+  days: {},
   pendingScores: [],
   ranks: {},
 };
@@ -85,8 +90,17 @@ export const recordBest = (id: string, score: number, higherIsBetter: boolean) =
     return better ? { ...s, best: { ...s.best, [id]: score } } : s;
   });
 
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export const addPlaytime = (id: string, ms: number) =>
-  update((s) => ({ ...s, playtime: { ...s.playtime, [id]: (s.playtime[id] ?? 0) + ms } }));
+  update((s) => {
+    const day = today(), had = s.days[id] ?? [];
+    const days = had.at(-1) === day ? had : [...had, day].slice(-60);
+    return { ...s, playtime: { ...s.playtime, [id]: (s.playtime[id] ?? 0) + ms }, days: { ...s.days, [id]: days } };
+  });
 
 export const setSettings = (patch: Partial<Store['settings']>) =>
   update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
