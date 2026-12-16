@@ -10,3 +10,5 @@
 | PvZ lite (joey80/towerdefense) | Parcel 1 build fails on Node 25. Bundled with esbuild instead. Result is a thin rectangle prototype with no art, so it was dropped. ISC license. | 2026-12-14 |
 | Sandspiel | Needs a Rust to wasm build. Not integrated. | 2026-12-14 |
 | FNAF-Project Z3PHR4X | Repo not found on GitHub. | 2026-12-14 |
+| GunSpin (CrazyGames) | Marked deleted on CrazyGames (gameStatus deleted, embedding disabled, loader fake). The mirror script finds no files and the bucket returns 404. | 2026-12-16 |
+| Clumsy Bird and JavaScript Racer (batch 4 list) | Already in the catalog as clumsy-bird and js-racer. Not added twice. | 2026-12-16 |
