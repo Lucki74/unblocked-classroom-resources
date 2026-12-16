@@ -18,3 +18,4 @@ Add a line per game when its art changes: id, where the image came from, and its
 | ball-and-wall | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
 | asteroids | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
 | 2048 | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |
+| duck-hunt | Fresh 1600x1000 gameplay screenshot taken in headless Chromium (repo has no screenshot) | Own capture of an MIT game |

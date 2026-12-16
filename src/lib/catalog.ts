@@ -714,6 +714,28 @@ export const games: Game[] = [
     score: { unit: 'pts', higherIsBetter: true, max: 3932156, minRunMs: 8000 },
     ram: 'light',
   },
+  {
+    id: 'duck-hunt',
+    title: 'Duck Hunt',
+    color: '#6aa84f',
+    category: 'action',
+    tier: 'core',
+    added: '2026-12-16',
+    summary: 'Shoot the ducks before they escape. Three shots a wave, and the dog laughs when you miss.',
+    tags: ['duck hunt', 'shooter', 'arcade', 'nes'],
+    source: {
+      kind: 'open-source',
+      url: 'https://github.com/MattSurabian/DuckHunt-JS',
+      license: 'MIT',
+      authors: ['Matt Surabian'],
+    },
+    delivery: 'self-hosted',
+    entry: '/games/duck-hunt/index.html',
+    controls: 'aim-drag',
+    keys: 'Click or tap to shoot · P pause · M mute',
+    score: { unit: 'pts', higherIsBetter: true, max: 20000, minRunMs: 15000 },
+    ram: 'light',
+  },
 ];
 
 const byId = new Map(games.map((g) => [g.id, g]));
