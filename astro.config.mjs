@@ -34,7 +34,11 @@ const assetProxy = {
 // Static pages everywhere; only src/pages/api/* opt out of prerendering and run as functions.
 export default defineConfig({
   output: 'static',
-  adapter: vercel(),
+  adapter: vercel({
+    webAnalytics: {
+      enabled: true,
+    },
+  }),
   trailingSlash: 'ignore',
   prefetch: false,
   devToolbar: { enabled: false },
